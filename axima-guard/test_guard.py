@@ -16,6 +16,57 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from shadow_git import ShadowGit
 from permissions import PermissionGuard, READ_ONLY, SAFE_WRITE, HIGH_RISK
 from fuzzy_patch import FuzzyPatcher
+from confirm import ConfirmManager, ALLOW_ONCE, DENY, ALWAYS
+
+
+class TestConfirmManager(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.path = os.path.join(self.tmp.name, "allow.json")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_allow_once(self):
+        cm = ConfirmManager(self.path, prompter=lambda a, d: ALLOW_ONCE)
+        ok, decision = cm.confirm("delete_file", "/tmp/a.txt")
+        self.assertTrue(ok)
+        self.assertEqual(decision, ALLOW_ONCE)
+        # 下次仍需确认 / must confirm again
+        self.assertFalse(cm.is_always_allowed("delete_file", "/tmp/a.txt"))
+
+    def test_always_allow_persists(self):
+        cm = ConfirmManager(self.path, prompter=lambda a, d: ALWAYS)
+        ok, decision = cm.confirm("delete_file", "/tmp/a.txt")
+        self.assertTrue(ok)
+        self.assertEqual(decision, ALWAYS)
+        # 新实例从文件加载 / new instance loads from file
+        cm2 = ConfirmManager(self.path)
+        self.assertTrue(cm2.is_always_allowed("delete_file", "/tmp/a.txt"))
+        ok2, d2 = cm2.confirm("delete_file", "/tmp/a.txt")
+        self.assertTrue(ok2)
+        self.assertEqual(d2, ALWAYS)
+
+    def test_deny(self):
+        cm = ConfirmManager(self.path, prompter=lambda a, d: DENY)
+        ok, decision = cm.confirm("rm -rf", "/")
+        self.assertFalse(ok)
+        self.assertEqual(decision, DENY)
+
+    def test_revoke(self):
+        cm = ConfirmManager(self.path, prompter=lambda a, d: ALWAYS)
+        cm.confirm("delete_file", "/tmp/a.txt")
+        self.assertTrue(cm.revoke("delete_file", "/tmp/a.txt"))
+        self.assertFalse(cm.is_always_allowed("delete_file", "/tmp/a.txt"))
+
+    def test_guard_integration(self):
+        """PermissionGuard 开启交互确认后，高风险操作会询问"""
+        cm = ConfirmManager(self.path, prompter=lambda a, d: ALWAYS)
+        guard = PermissionGuard(os.path.join(self.tmp.name, "sandbox"),
+                                interactive_confirm=True, confirm_manager=cm)
+        allowed, reason = guard.check("rm", {"cmd": "rm file.txt"})
+        self.assertTrue(allowed)
+        self.assertIn("确认", reason)
 
 
 class TestShadowGit(unittest.TestCase):

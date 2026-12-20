@@ -11,6 +11,7 @@ contained. Security logic extends ``Axima-Flux/agent/security.py``.
 """
 from __future__ import annotations
 
+import json
 import os
 import re
 import subprocess
@@ -64,9 +65,16 @@ class PermissionGuard:
     Default mode is SAFE_WRITE; HIGH_RISK actions are blocked by default.
     """
 
-    def __init__(self, sandbox_root: Optional[str] = None, mode: str = SAFE_WRITE) -> None:
+    def __init__(self, sandbox_root: Optional[str] = None, mode: str = SAFE_WRITE,
+                 interactive_confirm: bool = False, confirm_manager=None) -> None:
         self.sandbox_root = os.path.abspath(sandbox_root or os.getcwd())
         self.mode = SAFE_WRITE
+        # 交互式确认：高风险操作时自动弹出提示（类似真实 Agent）。
+        self.interactive_confirm = interactive_confirm
+        self.confirm_manager = confirm_manager
+        if interactive_confirm and confirm_manager is None:
+            from confirm import ConfirmManager
+            self.confirm_manager = ConfirmManager()
         self.set_mode(mode)
 
     # ------------------------------------------------------------------ #
@@ -184,12 +192,24 @@ class PermissionGuard:
             raise ValueError("未知权限模式 / unknown permission mode: " + str(mode))
 
         required = self.classify(tool_name, args)
-        if _RANK[required] > _RANK[mode]:
+        # 交互确认模式下，高风险操作通过弹窗确认放行（而非直接权限不足拒绝）。
+        # In interactive mode, HIGH_RISK actions are gated by the prompt instead
+        # of being rejected by the mode rank.
+        interactive_gate = (self.interactive_confirm and self.confirm_manager
+                            and required == HIGH_RISK and not confirm)
+        if _RANK[required] > _RANK[mode] and not interactive_gate:
             return False, (
                 "权限不足 / insufficient permission: %s 需要 %s，当前模式 %s"
                 % (tool_name, required, mode)
             )
         if required == HIGH_RISK and not confirm:
+            # 交互式确认：弹出提示，支持「永远允许」白名单。
+            if self.interactive_confirm and self.confirm_manager:
+                detail = json.dumps(args, ensure_ascii=False) if isinstance(args, dict) else str(args)
+                allowed, decision = self.confirm_manager.confirm(tool_name, detail)
+                if allowed:
+                    return True, "用户确认 / user confirmed (%s)" % decision
+                return False, "用户拒绝 / user denied"
             return False, "高风险操作需显式确认 / HIGH_RISK action requires explicit confirmation"
 
         ok, reason = self._check_paths(args)

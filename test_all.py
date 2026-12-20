@@ -19,6 +19,8 @@ MODULES = [
     ("axima-map", "test_map.py"),
     ("axima-guard", "test_guard.py"),
     ("axima-bench", "test_bench.py"),
+    ("axima-term", "test_term.py"),
+    ("axima-sim", "test_sim.py"),
 ]
 
 # axima-agent 没有独立测试文件，直接跑三个演示脚本
@@ -39,6 +41,13 @@ def main():
         print("\n".join("  " + line for line in tail))
         if p.returncode != 0:
             failed.append(module)
+
+    print("\n### axima-agent integration test")
+    itest = os.path.join(ROOT, "axima-agent", "integration_test.py")
+    p = subprocess.run([sys.executable, itest], capture_output=True, text=True)
+    print("\n".join("  " + line for line in (p.stdout + p.stderr).strip().split("\n")[-12:]))
+    if p.returncode != 0:
+        failed.append("axima-agent/integration")
 
     print("\n### axima-agent")
     for script in AGENT_SCRIPTS:

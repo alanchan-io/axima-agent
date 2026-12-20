@@ -24,11 +24,17 @@ def _bigrams(text: str) -> set:
 
 
 def similarity(a: str, b: str) -> float:
-    """文本相似度（bigram Jaccard）/ Text similarity via bigram Jaccard"""
+    """文本相似度（bigram Jaccard + token 重叠）
+    Text similarity via bigram Jaccard combined with token overlap.
+
+    bigram 对中文好，token 重叠对英文技术词（如 ModuleNotFoundError）好。
+    """
     sa, sb = _bigrams(a), _bigrams(b)
-    if not sa or not sb:
-        return 0.0
-    return len(sa & sb) / len(sa | sb)
+    bigram = len(sa & sb) / len(sa | sb) if sa and sb else 0.0
+    ta = set(w.lower() for w in re.findall(r'\w+', a) if len(w) > 2)
+    tb = set(w.lower() for w in re.findall(r'\w+', b) if len(w) > 2)
+    token = len(ta & tb) / len(ta | tb) if ta and tb else 0.0
+    return max(bigram, token)
 
 
 class EvolutionEngine:
@@ -96,17 +102,31 @@ class EvolutionEngine:
         words = re.findall(r'\w+', scenario.lower())
         return "-".join(words[:4]) or "skill-" + str(int(time.time()))
 
-    def match(self, scenario: str, threshold: float = 0.3) -> Optional[Skill]:
+    # 常见技术词同义词 / common technical synonyms for semantic-ish matching
+    SYNONYMS = {
+        "importerror": "import", "modulenotfounderror": "import",
+        "module": "import", "依赖": "import", "导入": "import",
+        "报错": "错误", "exception": "错误", "error": "错误",
+        "失败": "错误", "bug": "错误", "exception": "错误",
+        "修复": "fix", "解决": "fix", "repair": "fix",
+    }
+
+    def _expand(self, text: str) -> str:
+        """同义词扩展 / Expand synonyms into canonical forms"""
+        words = re.findall(r'\w+', text.lower())
+        extra = [self.SYNONYMS[w] for w in words if w in self.SYNONYMS]
+        return text + " " + " ".join(extra)
+
+    def match(self, scenario: str, threshold: float = 0.15) -> Optional[Skill]:
         """找最匹配的 Skill / Find the best matching skill"""
         best, best_score = None, threshold
+        query = self._expand(scenario)
         for skill in self.skills.values():
             # 只考虑成功率高的 / only consider skills with decent confidence
             if skill.confidence() < 0.5 and skill.success_count + skill.fail_count > 0:
                 continue
-            score = max(
-                similarity(scenario, skill.scenario),
-                similarity(scenario, skill.description),
-            )
+            candidates = [skill.scenario, skill.description] + skill.tags
+            score = max(similarity(query, self._expand(c)) for c in candidates)
             if score > best_score:
                 best, best_score = skill, score
         if best:

@@ -7,11 +7,16 @@ Exposes Shadow Git checkpoints, permission-tiered sandbox and fuzzy patching.
 from .shadow_git import ShadowGit
 from .permissions import PermissionGuard, READ_ONLY, SAFE_WRITE, HIGH_RISK
 from .fuzzy_patch import FuzzyPatcher
+from .confirm import ConfirmManager, ALLOW_ONCE, DENY, ALWAYS
 
 __all__ = [
     "ShadowGit",
     "PermissionGuard",
     "FuzzyPatcher",
+    "ConfirmManager",
+    "ALLOW_ONCE",
+    "DENY",
+    "ALWAYS",
     "READ_ONLY",
     "SAFE_WRITE",
     "HIGH_RISK",
