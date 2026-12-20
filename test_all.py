@@ -11,6 +11,10 @@ import sys
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
 MODULES = [
+    ("axima-wire", "test_wire.py"),
+    ("axima-mem", "test_mem.py"),
+    ("axima-kit", "test_kit.py"),
+    ("axima-evolve", "test_evolve.py"),
     ("axima-flux", "test_flux.py"),
     ("axima-map", "test_map.py"),
     ("axima-guard", "test_guard.py"),
