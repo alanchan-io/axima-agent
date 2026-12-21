@@ -8,7 +8,7 @@ Main Agent repo — 三独立场景 daily/coding/office、工具循环、MCP、�
 
 **中文**：Main Agent repo — 三独立场景 daily/coding/office、工具循环、MCP、可验证压缩、WebUI。 这是 Axima 系列中的技术模块，可单独使用，也可与其他 Axima 模块组合。
 
-**English**: Main Agent repo — 三独立场景 daily/coding/office、工具循环、MCP、可验证压缩、WebUI。 This is a technology module in the Axima series. It can be used standalone or composed with other Axima modules.
+**English**: Clone and run `Axima-GUI.exe` (GUI) or `axima <agent>` (CLI). Configure API in AGENT_GUIDE.md. This is a technology module in the Axima series. It can be used standalone or composed with other Axima modules.
 
 ## 如何使用 / How to use
 
