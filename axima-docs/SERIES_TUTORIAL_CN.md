@@ -37,7 +37,7 @@ Axima 系列
 │   ├── 核心能力：flux(map) / guard / bench / agent
 │   └── 规格孵化：spec / term / sim / lab / docs
 └── 渲染技术（22 + 主仓库）
-    └── Axima-RT (PrismRT) — WebGPU 混合光栅+路径追踪
+    └── Axima-RT (Axima-RT) — WebGPU 混合光栅+路径追踪
 ```
 
 ## 1.2 模块一览表
@@ -551,7 +551,7 @@ ps.step(dt=0.016)
 
 ## 7.1 Axima-RT 主仓库
 
-**定位**：零依赖 WebGPU 混合光栅+路径追踪 3D 渲染库（PrismRT）。
+**定位**：零依赖 WebGPU 混合光栅+路径追踪 3D 渲染库（Axima-RT）。
 
 ```bash
 git clone https://github.com/alanchan-io/Axima-RT.git
