@@ -37,7 +37,7 @@ Axima Series
 │   ├── Core: flux(map) / guard / bench / agent
 │   └── Specs & incubator: spec / term / sim / lab / docs
 └── Rendering (22 + main repo)
-    └── Axima-RT (PrismRT) — WebGPU hybrid raster + path tracing
+    └── Axima-RT (Axima-RT) — WebGPU hybrid raster + path tracing
 ```
 
 ## 1.2 Module List
@@ -551,7 +551,7 @@ ps.step(dt=0.016)
 
 ## 7.1 Axima-RT Main Repo
 
-**Role**: zero-dependency WebGPU hybrid raster + path tracing 3D rendering library (PrismRT).
+**Role**: zero-dependency WebGPU hybrid raster + path tracing 3D rendering library (Axima-RT).
 
 ```bash
 git clone https://github.com/alanchan-io/Axima-RT.git
