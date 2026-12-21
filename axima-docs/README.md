@@ -36,3 +36,11 @@ of new techniques.
 
 - [RFC-001: 可验证压缩格式](rfc/rfc-001-compression.md)
 - [RFC-002: Skill 自创建机制](rfc/rfc-002-skill-evolution.md)
+
+## 完整教程 / Complete tutorials
+
+- `SERIES_TUTORIAL_CN.md` — Axima 全系列完整教程（中文，769 行）
+- `SERIES_TUTORIAL_EN.md` — Axima full series tutorial (English, 769 lines)
+
+覆盖 1 核心技术 + 12 Agent 模块 + 22 RT 渲染模块，含可运行示例。
+Covers 1 core technology + 12 Agent modules + 22 RT rendering modules, with runnable examples.
