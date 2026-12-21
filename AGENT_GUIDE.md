@@ -139,4 +139,4 @@ quit        退出
 
 - Axima-Agent（整合）: https://github.com/alanchan-io/Axima-Agent
 - Axima-Flux（压缩引擎）: https://github.com/alanchan-io/Axima-Flux
-- Axima-RT / axirma-rt-*（渲染）: https://github.com/alanchan-io/Axima-RT
+- Axima-RT / axima-rt-*（渲染）: https://github.com/alanchan-io/Axima-RT
