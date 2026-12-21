@@ -44,3 +44,7 @@ of new techniques.
 
 覆盖 1 核心技术 + 12 Agent 模块 + 22 RT 渲染模块，含可运行示例。
 Covers 1 core technology + 12 Agent modules + 22 RT rendering modules, with runnable examples.
+
+### 缺口分析 / Gap analysis
+- `SERIES_GAPS_CN.md` — Axima 全系列缺口分析（中文）
+- `SERIES_GAPS_EN.md` — Full series gap analysis (English)
