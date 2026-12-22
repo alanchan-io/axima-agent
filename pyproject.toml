@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "axima-agent"
+version = "0.1.0"
+description = "Axima 主 Agent — 三场景(daily/coding/office)独立智能体、工具循环、MCP、可验证压缩、WebUI"
+readme = "README.md"
+requires-python = ">=3.8"
+license = {text = "MIT"}
+authors = [{name = "alanchan-io"}]
+dependencies = []
+
+[tool.setuptools]
+py-modules = ["axima_cli", "compress_mcp_server"]
