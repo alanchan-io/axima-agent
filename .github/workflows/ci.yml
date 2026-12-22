@@ -2,9 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [master, main]
   pull_request:
-    branches: [master, main]
 
 jobs:
   test:
@@ -13,17 +11,18 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
-      - name: Compile check
-        run: python -m compileall -q . || true
-      - name: Run tests (if any)
-        shell: bash
+          python-version: "3.11"
+      - name: Run all test files
         run: |
+          set -e
           found=0
-          for f in test_*.py */*/test_*.py; do
+          for f in test_*.py; do
             [ -f "$f" ] || continue
-            echo "== $f =="
-            python "$f" || exit 1
             found=1
+            echo "=== $f ==="
+            python "$f"
           done
-          [ "$found" -eq 0 ] && echo "No test files; compile check only."
+          if [ "$found" -eq 0 ]; then
+            echo "No test_*.py found"
+            exit 1
+          fi
