@@ -1,0 +1,20 @@
+{
+  "id": "office",
+  "name": "办公助手 / Office Assistant",
+  "description": "处理文档、表格、会议纪要与写作的独立智能体。An independent agent for documents, spreadsheets, meeting notes and writing.",
+  "tools": [
+    "read_file",
+    "write_file",
+    "append_file",
+    "list_dir",
+    "web_note",
+    "web_fetch",
+    "web_search",
+    "web_api"
+  ],
+  "model": "qwen3.5:4b",
+  "temperature": 0.3,
+  "max_tokens": 1024,
+  "workflow": "workflow.md",
+  "rules": "rules.md"
+}

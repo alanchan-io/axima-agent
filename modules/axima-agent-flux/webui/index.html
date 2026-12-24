@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Axima Agent</title>
+<style>
+/* Design tokens copied from DSH ui-theme design-platform.css (MIT) */
+:root{
+  --bg:#151517;--side:#1f1f21;--panel:#232324;--panel2:#2c2c2e;
+  --hover:#323234;--line:rgba(255,255,255,.06);--line2:rgba(255,255,255,.10);
+  --fg:#f9fafb;--fg2:#a1a1aa;--fg3:#71717a;
+  --orange:#e07b39;--orange2:#f0964f;--blue:#5a8fd6;--green:#5fb87a;--red:#e05a5a;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  --mono:"Cascadia Code",Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:13px;line-height:1.6}
+button,input,textarea,select{font-family:inherit;color:inherit}
+::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:#3a3b40;border-radius:5px;border:2px solid var(--bg)}::-webkit-scrollbar-track{background:transparent}
+.app{display:flex;height:100vh}
+
+/* sidebar */
+.side{width:210px;flex-shrink:0;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;user-select:none}
+.side-top{padding:13px 12px 10px;display:flex;align-items:center;gap:9px}
+.side-top img{width:24px;height:24px;border-radius:6px}
+.brand{font-size:13px;font-weight:600}.brand small{display:block;font-size:9px;color:var(--fg3);font-weight:400}
+.btn-new{margin:0 12px 10px;padding:8px;border:1px solid var(--line2);border-radius:7px;background:var(--panel2);font-size:12px;cursor:pointer;text-align:center;transition:.12s}
+.btn-new:hover{background:var(--hover);border-color:var(--orange)}
+.agent-tabs{display:flex;gap:6px;padding:0 12px 12px}
+.agent-tabs .at{flex:1;height:40px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;transition:.12s;color:var(--fg3)}
+.agent-tabs .at:hover{background:var(--hover);color:var(--fg2)}
+.agent-tabs .at.on{background:var(--panel2);border-color:var(--orange);color:var(--orange2)}
+.agent-tabs .at svg{width:17px;height:17px}.agent-tabs .at .lb{font-size:9px;line-height:1}
+.nav{flex:1;overflow:auto;padding:0 8px}
+.nav-h{font-size:10px;color:var(--fg3);padding:10px 8px 5px;letter-spacing:.5px;display:flex;align-items:center}
+.nav-h .sp{flex:1}
+.nav-h button{background:none;border:none;color:var(--fg3);cursor:pointer;font-size:12px;padding:0 4px}
+.nav-h button:hover{color:var(--orange)}
+.ws-group{margin-bottom:6px}
+.ws-head{display:flex;align-items:center;gap:6px;padding:6px 8px;font-size:11px;color:var(--fg2);cursor:pointer;border-radius:6px}
+.ws-head:hover{background:var(--hover)}
+.ws-head .arw{color:var(--fg3);font-size:9px;width:10px}
+.ws-head .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ws-head .cnt{font-size:9px;color:var(--fg3)}
+.sess{display:flex;align-items:center;gap:7px;padding:5px 9px 5px 20px;border-radius:6px;font-size:11.5px;color:var(--fg2);cursor:pointer}
+.sess:hover{background:var(--hover);color:var(--fg)}
+.sess .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sess .tm{font-size:9px;color:var(--fg3)}
+.empty{padding:6px 9px;font-size:11px;color:var(--fg3)}
+.side-b{padding:8px 10px;border-top:1px solid var(--line);display:flex;align-items:center;gap:5px;font-size:11px;color:var(--fg2)}
+.side-b img{width:17px;height:17px;border-radius:5px}
+.side-b .sp{flex:1}
+.side-b button{background:none;border:none;cursor:pointer;color:var(--fg3);font-size:12px;padding:2px 3px}
+.side-b button:hover{color:var(--orange)}
+
+/* main */
+.main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+.menu-toggle{display:none;position:absolute;left:10px;top:8px;z-index:10;width:28px;height:28px;background:var(--panel);border:1px solid var(--line2);border-radius:6px;color:var(--fg2);cursor:pointer;font-size:14px}
+.top{height:44px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 16px;gap:10px;flex-shrink:0}
+.top .agent-name{font-size:12px;color:var(--orange2);font-weight:500}
+.top .sp{flex:1}
+.top .chip{font-size:10.5px;color:var(--fg2);background:var(--panel);border:1px solid var(--line);padding:4px 8px;border-radius:5px;display:flex;align-items:center;gap:5px;cursor:pointer}
+.top .chip:hover{border-color:var(--line2)}
+.top .chip b{color:var(--fg);font-weight:500}
+.ctxbar{width:44px;height:3px;background:#333;border-radius:2px;overflow:hidden}
+.ctxbar i{display:block;height:100%;background:var(--orange);width:0%;transition:width .3s}
+.top .icon{width:28px;height:28px;background:none;border:1px solid transparent;border-radius:6px;color:var(--fg3);cursor:pointer;font-size:14px}
+.top .icon:hover{background:var(--hover);color:var(--fg)}
+
+/* chat */
+.chat{flex:1;overflow-y:auto;padding-bottom:180px}
+.thread{max-width:780px;margin:0 auto;padding:26px 24px}
+.msg{margin-bottom:24px}
+.msg .who{display:flex;align-items:center;gap:8px;margin-bottom:9px;font-size:11.5px;color:var(--fg2)}
+.msg .who img{width:20px;height:20px;border-radius:5px}
+.msg .who .u{width:20px;height:20px;border-radius:5px;background:#3a4d63;color:#cfe0f5;font-size:10px;display:flex;align-items:center;justify-content:center}
+.msg .body{padding-left:28px}
+.msg.user .body .bubble{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 13px;display:inline-block;max-width:100%}
+.md{font-size:13px;line-height:1.7}
+.md h1,.md h2,.md h3{font-size:15px;font-weight:600;margin:16px 0 7px}
+.md h1{font-size:18px}.md h2{font-size:16px}
+.md p{margin:8px 0}.md ul,.md ol{padding-left:22px;margin:8px 0}.md li{margin:3px 0}
+.md code{background:#111216;border:1px solid var(--line);padding:1px 5px;border-radius:4px;font-family:var(--mono);font-size:12px;color:var(--orange2)}
+.md pre{background:#101114;border:1px solid var(--line);border-radius:7px;padding:12px 14px;margin:10px 0;overflow-x:auto}
+.md pre code{background:none;border:none;padding:0;color:#c8cad0}
+.md strong{font-weight:600;color:#fff}
+.md blockquote{border-left:3px solid var(--orange);padding-left:12px;color:var(--fg2);margin:8px 0}
+.msg-act{display:flex;gap:14px;padding-left:28px;margin-top:8px;font-size:10.5px;color:var(--fg3)}
+.msg-act span{cursor:pointer}.msg-act span:hover{color:var(--fg)}
+.tool-card{border:1px solid var(--line);border-radius:7px;background:var(--panel);margin:9px 0;max-width:440px}
+.tool-card .h{padding:7px 11px;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:11.5px;color:var(--fg2)}
+.tool-card .h:hover{background:var(--hover)}
+.tool-card .b{padding:0 11px 9px;font-family:var(--mono);font-size:10.5px;color:var(--fg3);white-space:pre-wrap;max-height:150px;overflow:auto;display:none}
+.tool-card.open .b{display:block}
+/* 统一图标尺寸 / unified icon sizing */
+.side-rail button svg,.btn-new svg,.side-b button svg,.mini svg,.plus svg{width:15px;height:15px;vertical-align:-3px;flex:none}
+.btn-new svg{width:14px;height:14px}
+/* 思考过程折叠块 / Collapsible reasoning block */
+.reasoning{border:1px solid var(--line);border-radius:8px;background:var(--panel);margin:9px 0;max-width:520px;overflow:hidden}
+.reasoning .rh{padding:7px 11px;display:flex;align-items:center;gap:7px;cursor:pointer;font-size:11px;color:var(--fg3);user-select:none}
+.reasoning .rh:hover{background:var(--hover);color:var(--fg2)}
+.reasoning .rb{padding:0 11px 10px;font-size:10.5px;line-height:1.6;color:var(--fg3);white-space:pre-wrap;max-height:180px;overflow:auto;display:none}
+.reasoning.open .rb{display:block}
+/* Agent 执行时间线 / Agent execution timeline */
+.timeline{border:1px solid var(--line);border-radius:8px;background:var(--panel);margin:9px 0;max-width:520px;overflow:hidden}
+.timeline .tl-head{display:flex;align-items:center;gap:8px;padding:8px 11px;font-size:11px;color:var(--fg2);border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
+.timeline .tl-head:hover{background:var(--hover)}
+.timeline .tl-head .tl-badge{background:var(--orange);color:#1a1a1a;border-radius:4px;padding:1px 6px;font-size:9.5px;font-weight:700}
+.timeline .tl-head .tl-spacer{flex:1}
+.timeline .tl-body{padding:6px 11px 10px}
+.timeline.collapsed .tl-body{display:none}
+.tl-step{position:relative;padding:7px 0 7px 26px;font-size:11px}
+.tl-step:not(:last-child):before{content:'';position:absolute;left:9px;top:22px;bottom:-7px;width:1px;background:var(--line2)}
+.tl-step .tl-dot{position:absolute;left:3px;top:9px;width:13px;height:13px;border-radius:50%;background:var(--panel2);border:2px solid var(--blue);display:flex;align-items:center;justify-content:center;font-size:8px;color:var(--blue)}
+.tl-step.ok .tl-dot{border-color:var(--green);color:var(--green)}
+.tl-step.err .tl-dot{border-color:var(--red,#e06c75);color:var(--red,#e06c75)}
+.tl-step .tl-label{color:var(--fg);font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tl-step .tl-label .tl-num{color:var(--fg3);font-size:9.5px;font-weight:400}
+.tl-step .tl-label .tool-name{color:var(--blue);font-family:var(--mono)}
+.tl-step .tl-args{font-family:var(--mono);font-size:10px;color:var(--fg3);margin-top:3px;word-break:break-all;max-height:42px;overflow:auto}
+.tl-step .tl-result{font-family:var(--mono);font-size:10px;color:var(--fg3);margin-top:4px;white-space:pre-wrap;max-height:80px;overflow:auto;background:var(--panel2);border-radius:5px;padding:5px 7px}
+.tl-step .tl-ms{color:var(--fg3);font-size:9.5px;font-weight:400}
+.ask-card{border:1px solid var(--blue);border-radius:9px;background:rgba(90,143,214,.08);padding:14px;margin:12px 0;max-width:500px}
+.ask-card .q{font-size:13px;margin-bottom:10px}
+.ask-card .opts{display:flex;gap:8px;flex-wrap:wrap}
+.ask-card .opts button{padding:6px 12px;background:var(--panel2);border:1px solid var(--line2);border-radius:6px;font-size:11.5px;cursor:pointer}
+.ask-card .opts button:hover{border-color:var(--blue)}
+.parallel-card{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:12px;margin:9px 0;max-width:520px}
+.parallel-card .pc-h{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--fg2);margin-bottom:8px}
+.parallel-card .spin{width:11px;height:11px;border:2px solid var(--line2);border-top-color:var(--blue);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.parallel-card .task{font-size:11px;color:var(--fg3);padding:3px 0;display:flex;gap:7px}
+.parallel-card .task.done{color:var(--green)}
+
+.welcome{position:absolute;top:32%;left:50%;transform:translate(-50%,-50%);text-align:center;width:90%;pointer-events:none}
+.welcome img{width:50px;height:50px;border-radius:12px;margin-bottom:16px}
+.welcome h1{font-size:27px;font-weight:600;margin-bottom:7px}
+.welcome p{font-size:12.5px;color:var(--fg2)}
+.welcome .hint-row{margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;pointer-events:auto}
+.hint{padding:6px 11px;background:var(--panel);border:1px solid var(--line);border-radius:7px;font-size:11px;color:var(--fg2);cursor:pointer}
+.hint:hover{border-color:var(--orange);color:var(--fg)}
+
+/* composer */
+.cwrap{position:absolute;bottom:28px;left:0;right:0;padding:0 24px;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.composer{width:100%;max-width:780px;pointer-events:auto;background:#242528;border:1px solid var(--line2);border-radius:11px;position:relative}
+.composer:focus-within{border-color:#52473a}
+.composer textarea{width:100%;background:transparent;border:none;outline:none;resize:none;padding:12px 14px 6px;font-size:13px;line-height:1.6;max-height:150px}
+.composer textarea::placeholder{color:var(--fg3)}
+.cbar{display:flex;align-items:center;gap:6px;padding:2px 10px 8px 12px}
+.cbar .tag{font-size:10px;color:var(--orange2);background:rgba(224,123,57,.1);padding:3px 7px;border-radius:5px}
+.cbar .sp{flex:1}
+.cbar .tbtn{background:none;border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:10.5px;color:var(--fg2);cursor:pointer}
+.cbar .tbtn:hover{border-color:var(--orange);color:var(--fg)}
+/* 左下角：+ 权限 / 右上角：模型 思考 发送 */
+.cbar-bot{display:flex;align-items:center;gap:6px;padding:0 10px 9px 12px;flex-wrap:wrap}
+.cbar-bot .mini{font-size:10.5px;color:var(--fg2);background:var(--panel);border:1px solid var(--line);padding:4px 8px;border-radius:6px;cursor:pointer;display:flex;align-items:center;gap:5px}
+.cbar-bot .mini:hover{border-color:var(--orange)}
+.cbar-bot .mini.perm{color:var(--green)}
+.cbar-bot .plus{width:24px;height:24px;border-radius:6px;border:1px solid var(--line2);background:var(--panel);color:var(--fg2);cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center}
+.cbar-bot .plus:hover{border-color:var(--orange);color:var(--fg)}
+.cbar-bot .sp{flex:1}
+.send{width:28px;height:28px;border-radius:7px;background:var(--orange);color:#1a1206;border:none;cursor:pointer;font-size:13px}
+.send:hover{background:var(--orange2)}.send:disabled{background:#3a3b40;color:var(--fg3);cursor:default}
+.slash,.dropdown{position:absolute;bottom:calc(100% + 6px);width:320px;max-height:340px;overflow:auto;background:var(--panel);border:1px solid var(--line2);border-radius:9px;box-shadow:0 8px 28px rgba(0,0,0,.5);display:none;z-index:30}
+.slash.show,.dropdown.show{display:block}
+.slash{left:0}.dropdown{right:0}
+.slash .si,.dropdown .di{padding:7px 12px;font-size:12px;cursor:pointer;display:flex;gap:9px;align-items:center}
+.slash .si:hover,.slash .si.hl,.dropdown .di:hover{background:var(--hover)}
+.dropdown .di.on{color:var(--orange2)}
+.dropdown .di .ck{width:12px;color:var(--orange2)}
+.slash .si code{color:var(--orange2);font-family:var(--mono);min-width:100px}
+.slash .si span{color:var(--fg2);font-size:11px}
+.slash .si-h,.dropdown .dh{font-size:9px;color:var(--fg3);padding:7px 12px 3px;letter-spacing:.5px}
+.status{height:26px;position:absolute;bottom:0;left:0;right:0;border-top:1px solid var(--line);background:#141518;display:flex;align-items:center;padding:0 15px;gap:14px;font-size:10px;color:var(--fg3)}
+.status b{color:var(--fg2);font-weight:500}.status .right{margin-left:auto;display:flex;gap:12px}
+
+/* modal / settings */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:60}
+.modal.show{display:flex}
+.modal .box{background:var(--panel);border:1px solid var(--line2);border-radius:11px;padding:22px;max-width:420px;width:90%}
+.modal h3{font-size:14px;margin-bottom:10px}
+.modal p{font-size:12px;color:var(--fg2);margin-bottom:16px;white-space:pre-wrap}
+.modal .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.modal .acts button{padding:7px 13px;background:var(--panel2);border:1px solid var(--line2);border-radius:6px;font-size:11.5px;cursor:pointer}
+.modal .acts button:hover{border-color:var(--orange)}
+.modal .acts button.p{background:var(--orange);color:#1a1206;border-color:var(--orange)}
+/* 設置頁改為居中浮窗 / settings as centered modal window */
+.settings{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:80;display:none;align-items:center;justify-content:center;padding:20px}
+.settings.show{display:flex}
+.set-box{width:900px;max-width:100%;height:600px;max-height:100%;background:var(--bg);border:1px solid var(--line2);border-radius:12px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.set-head{height:52px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 20px;font-size:15px;font-weight:600;flex-shrink:0}
+.set-head button{margin-left:auto;background:none;border:none;color:var(--fg2);font-size:22px;cursor:pointer}
+.set-body{display:flex;flex:1;min-height:0}
+.set-nav{width:200px;border-right:1px solid var(--line);padding:12px 8px;overflow:auto;flex-shrink:0}
+.sn{padding:9px 12px;border-radius:7px;font-size:12.5px;color:var(--fg2);cursor:pointer;display:flex;gap:9px;align-items:center;transition:.12s;margin-bottom:2px}
+.sn:hover{background:var(--hover);color:var(--fg)}.sn.on{background:var(--panel2);color:var(--orange2)}
+.sn svg{width:16px;height:16px;flex-shrink:0;opacity:.8}
+.sn.on svg{opacity:1}
+.set-content{flex:1;overflow:auto;padding:28px 36px;max-width:800px}
+.set-content h2{font-size:16px;margin-bottom:6px}
+.set-content .desc{font-size:12px;color:var(--fg3);margin-bottom:24px}
+.set-row{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+.set-row .lbl{flex:1;font-size:12.5px}
+.set-row .lbl small{display:block;color:var(--fg3);font-size:11px;margin-top:3px}
+.set-row input[type=text],.set-row input[type=password],.set-row input[type=number],.set-row select{background:var(--panel);border:1px solid var(--line2);border-radius:6px;padding:8px 10px;font-size:12px;width:240px;outline:none}
+.set-row input:focus{border-color:var(--orange)}
+.set-row input[type=checkbox]{width:36px;height:20px;appearance:none;background:#3a3b40;border-radius:10px;position:relative;cursor:pointer;transition:.2s}
+.set-row input[type=checkbox]:checked{background:var(--orange)}
+.set-row input[type=checkbox]:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+.set-row input[type=checkbox]:checked:after{left:18px}
+.set-row .btn-save{padding:7px 14px;background:var(--orange);color:#1a1206;border:none;border-radius:6px;font-size:11.5px;cursor:pointer;font-weight:600}
+.btn-line{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.btn-line button{padding:8px 14px;background:var(--panel2);border:1px solid var(--line2);border-radius:6px;font-size:11.5px;cursor:pointer}
+.btn-line button:hover{border-color:var(--orange)}
+.test-result{font-family:var(--mono);font-size:11px;color:var(--fg2);margin-top:12px;white-space:pre-wrap;max-height:200px;overflow:auto;background:#111216;border:1px solid var(--line);border-radius:6px;padding:10px}
+/* onboarding */
+.onboard{position:fixed;inset:0;background:var(--bg);z-index:90;display:none;align-items:center;justify-content:center}
+.onboard.show{display:flex}
+.onboard .ob{width:440px;max-width:90%;text-align:center}
+.onboard .ob img{width:64px;height:64px;border-radius:16px;margin-bottom:20px}
+.onboard h1{font-size:22px;margin-bottom:8px}
+.onboard p{font-size:13px;color:var(--fg2);margin-bottom:26px}
+.onboard .langs{display:flex;gap:10px;justify-content:center;margin-bottom:24px}
+.onboard .langs button{padding:12px 18px;background:var(--panel);border:1px solid var(--line2);border-radius:9px;font-size:13px;cursor:pointer}
+.onboard .langs button:hover,.onboard .langs button.on{border-color:var(--orange);color:var(--orange2)}
+.onboard .ob-api{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:16px;margin-bottom:20px}
+.onboard .ob-api label{display:block;font-size:11px;color:var(--fg2);margin:8px 0 4px}
+.onboard .ob-api input{width:100%;background:var(--bg);border:1px solid var(--line2);border-radius:6px;padding:8px 10px;font-size:12px;outline:none}
+.onboard .ob-api input:focus{border-color:var(--orange)}
+.onboard .ob-next{padding:11px 28px;background:var(--orange);color:#1a1206;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
+/* 首启向导步骤 / onboarding steps */
+.ob-steps{display:flex;gap:6px;justify-content:center;margin-bottom:18px}
+.ob-steps i{width:26px;height:4px;border-radius:2px;background:var(--line2);transition:.2s}
+.ob-steps i.on{background:var(--orange)}
+.ob-step{display:none}.ob-step.on{display:block}
+.ob-scenes{display:flex;gap:8px;justify-content:center;margin:14px 0}
+.ob-scenes button{flex:1;padding:14px 8px;background:var(--panel);border:1px solid var(--line2);border-radius:9px;color:var(--fg2);cursor:pointer;font-size:12px}
+.ob-scenes button.on{border-color:var(--orange);color:var(--orange2);background:var(--panel2)}
+.ob-scenes button b{display:block;font-size:20px;margin-bottom:6px}
+.ob-hint{font-size:11px;color:var(--fg3);margin-top:10px;line-height:1.5}
+.notify{position:fixed;top:54px;right:16px;width:300px;background:var(--panel);border:1px solid var(--blue);border-radius:9px;padding:12px 14px;z-index:65;display:none;box-shadow:0 8px 28px rgba(0,0,0,.5)}
+.notify.show{display:block;animation:fade .2s}
+.notify .nt{font-size:12px;font-weight:600;margin-bottom:4px}
+.notify .nb{font-size:11px;color:var(--fg2)}
+@keyframes fade{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.toast{position:fixed;top:54px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line2);border-radius:7px;padding:8px 14px;font-size:11.5px;z-index:70;display:none}
+.toast.show{display:block}
+
+/* ===== 新增样式 / NEW STYLES (project workspace, collapse, preview, ctx-menu, wait) ===== */
+/* 侧栏折叠 / sidebar collapse */
+.side-fold{margin-left:auto;background:none;border:none;color:var(--fg3);cursor:pointer;font-size:17px;line-height:1;padding:2px 4px}
+.side-fold:hover{color:var(--orange)}
+.side-rail{display:none}
+.side.collapsed{width:44px}
+.side.collapsed .brand,.side.collapsed .btn-new,.side.collapsed .agent-tabs,.side.collapsed .nav,.side.collapsed .side-b{display:none}
+.side.collapsed .side-top{justify-content:center;padding:13px 0}
+.side.collapsed .side-fold{display:none}
+.side.collapsed .side-rail{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:6px;flex:1}
+.side-rail button{width:30px;height:30px;background:none;border:none;color:var(--fg2);font-size:15px;cursor:pointer;border-radius:7px}
+.side-rail button:hover{background:var(--hover);color:var(--orange)}
+
+/* 等待状态 / waiting status（输入框上方） */
+.wait-status{display:none;align-items:center;gap:7px;font-size:11px;color:var(--fg2);padding:0 2px 6px 4px;width:100%;max-width:780px}
+.wait-status.show{display:flex}
+.wait-status .spin{width:12px;height:12px;border:2px solid var(--line2);border-top-color:var(--orange);border-radius:50%;animation:sp .8s linear infinite}
+
+/* 可点击文件卡片 / clickable file chip（消息内） */
+.file-chip{display:inline-flex;align-items:center;gap:6px;margin:6px 0;padding:5px 10px;border:1px solid var(--line2);border-radius:6px;background:var(--panel);font-size:11px;color:var(--orange2);cursor:pointer;max-width:100%}
+.file-chip:hover{border-color:var(--orange);background:var(--hover)}
+
+/* 文件预览面板 / file preview panel（右侧） */
+.preview{position:absolute;top:0;right:0;bottom:0;width:340px;background:var(--panel);border-left:1px solid var(--line2);z-index:25;display:none;flex-direction:column;box-shadow:-8px 0 24px rgba(0,0,0,.35)}
+.preview.show{display:flex}
+.preview.folded{width:40px}
+.preview.folded .pv-body,.preview.folded .pv-name,.preview.folded .pv-fold{display:none}
+.preview.folded .pv-head{justify-content:center;padding:10px 0}
+.pv-head{height:40px;flex-shrink:0;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--line)}
+.pv-head .pv-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--fg);font-weight:500}
+.pv-head button{background:none;border:none;color:var(--fg3);cursor:pointer;font-size:16px;padding:2px 4px}
+.pv-head button:hover{color:var(--orange)}
+.pv-body{flex:1;overflow:auto;margin:0;padding:14px;font-family:var(--mono);font-size:11.5px;line-height:1.6;color:#c8cad0;white-space:pre-wrap;word-break:break-word}
+
+/* 项目工作区视图 / project workspace view */
+.wsview{position:absolute;inset:0;background:var(--bg);z-index:22;display:none;flex-direction:column}
+.wsview.show{display:flex}
+.wsv-top{height:52px;flex-shrink:0;display:flex;align-items:center;gap:12px;padding:0 20px;border-bottom:1px solid var(--line)}
+.wsv-top .wsv-back{background:none;border:1px solid var(--line2);border-radius:6px;color:var(--fg2);font-size:11.5px;padding:6px 10px;cursor:pointer}
+.wsv-top .wsv-back:hover{border-color:var(--orange);color:var(--fg)}
+.wsv-top .wsv-title{font-size:14px;font-weight:600;color:var(--fg)}
+.wsv-top .sp{flex:1}
+.wsv-top .icon-btn{background:none;border:none;color:var(--fg3);font-size:17px;cursor:pointer;padding:4px 6px}
+.wsv-top .icon-btn:hover{color:var(--orange)}
+.wsv-body{display:flex;flex:1;min-height:0}
+.wsv-main{flex:1;overflow:auto;padding:36px 8%;min-width:0}
+.wsv-hero{max-width:720px;margin:0 auto 30px}
+.wsv-hero h2{font-size:20px;font-weight:600;margin-bottom:18px}
+.wsv-composer{background:#242528;border:1px solid var(--line2);border-radius:11px;padding:6px}
+.wsv-composer:focus-within{border-color:#52473a}
+.wsv-composer textarea{width:100%;background:transparent;border:none;outline:none;resize:none;padding:10px 12px;font-size:13px;line-height:1.6;min-height:70px;max-height:220px}
+.wsv-composer textarea::placeholder{color:var(--fg3)}
+.wsv-cbar{display:flex;align-items:center;gap:8px;padding:4px 8px 6px}
+.wsv-cbar .mini{font-size:10.5px;color:var(--fg2);background:var(--panel);border:1px solid var(--line);padding:4px 8px;border-radius:6px}
+.wsv-cbar .sp{flex:1}
+.wsv-hero .wait-status{margin-top:8px}
+.wsv-recent{max-width:720px;margin:0 auto}
+.wsv-sec-h{font-size:10px;color:var(--fg3);letter-spacing:.5px;padding:8px 2px;margin-bottom:4px}
+.wsv-sess{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin-bottom:7px;cursor:pointer;background:var(--panel);transition:.12s}
+.wsv-sess:hover{border-color:var(--orange);background:var(--hover)}
+.wsv-sess .ic{color:var(--orange2);font-size:13px}
+.wsv-sess .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
+.wsv-sess .tm{font-size:10px;color:var(--fg3)}
+.wsv-sess .del{background:none;border:none;color:var(--fg3);cursor:pointer;font-size:14px;padding:2px 4px}
+.wsv-sess .del:hover{color:var(--red)}
+.wsv-side{width:260px;flex-shrink:0;border-left:1px solid var(--line);background:var(--side);overflow:auto;padding:14px 12px;transition:width .18s,opacity .18s}
+.wsv-side.folded{width:0;padding:0;border:none;opacity:0;overflow:hidden}
+.wsv-item{display:flex;align-items:center;gap:10px;padding:11px 10px;border-radius:8px;cursor:pointer;margin-bottom:4px;transition:.12s}
+.wsv-item:hover{background:var(--hover)}
+.wsv-item .ic{width:26px;height:26px;display:flex;align-items:center;justify-content:center;background:var(--panel2);border-radius:6px;font-size:14px}
+.wsv-item b{font-size:12px;font-weight:500;flex:1}
+.wsv-item small{font-size:10px;color:var(--orange2)}
+.wsv-private{margin-top:18px;border-top:1px solid var(--line);padding-top:6px}
+
+/* 右键菜单 / context menu */
+.ctx-menu{position:fixed;z-index:95;background:var(--panel);border:1px solid var(--line2);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.5);padding:5px;display:none;min-width:160px}
+.ctx-menu.show{display:block}
+.ctx-menu .ci{padding:8px 11px;font-size:12px;color:var(--fg2);border-radius:6px;cursor:pointer;display:flex;align-items:center;gap:9px}
+.ctx-menu .ci:hover{background:var(--hover);color:var(--fg)}
+.ctx-menu .ci.danger:hover{color:var(--red)}
+.ctx-menu .ci .cic{width:14px;text-align:center;color:var(--fg3)}
+
+/* 文件夹管理对话框 / folder manager modal */
+.modal .box.wide{max-width:560px}
+.fm-add{display:flex;gap:10px;margin-bottom:14px;align-items:center}
+.fm-pick{flex:1;padding:10px 14px;background:var(--panel2);border:1px dashed var(--line2);border-radius:7px;color:var(--fg);font-size:12px;cursor:pointer;transition:.12s}
+.fm-pick:hover{border-color:var(--orange);color:var(--orange2)}
+.fm-pick:disabled{opacity:.6;cursor:default}
+.fm-add .fp{flex:1;font-family:var(--mono);font-size:11px;color:var(--fg2);word-break:break-all}
+.fm-add input{flex:1;background:var(--bg);border:1px solid var(--line2);border-radius:6px;padding:8px 10px;font-size:12px;outline:none}
+.fm-add input:focus{border-color:var(--orange)}
+.fm-add button{padding:8px 14px;background:var(--orange);color:#1a1206;border:none;border-radius:6px;font-size:11.5px;cursor:pointer;font-weight:600}
+.fm-list{max-height:300px;overflow:auto;margin-bottom:6px}
+.fm-item{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;background:var(--panel2)}
+.fm-item .p{font-family:var(--mono);font-size:11px;color:var(--fg);word-break:break-all}
+.fm-item .meta{font-size:10px;color:var(--fg3);margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fm-item .git-badge{padding:1px 6px;border-radius:4px;background:rgba(95,184,122,.12);color:var(--green)}
+.fm-item .git-badge.no{background:var(--hover);color:var(--fg3)}
+.fm-item select{background:var(--panel);border:1px solid var(--line2);border-radius:5px;font-size:10.5px;padding:3px 6px;outline:none}
+.fm-item .rm{margin-left:auto;background:none;border:none;color:var(--fg3);cursor:pointer;font-size:13px}
+.fm-item .rm:hover{color:var(--red)}
+
+@media(max-width:760px){
+  .side{position:absolute;left:0;top:0;bottom:0;z-index:30;transform:translateX(-100%);transition:transform .2s;width:240px}
+  .side.open{transform:translateX(0)}
+  .menu-toggle{display:block}.top{padding-left:46px}
+  .composer-wrap{padding:0 12px}.thread{padding:20px 16px}
+  .welcome h1{font-size:22px}.hint-row .hint:nth-child(n+3){display:none}
+  .status span:nth-child(4){display:none}
+  .set-nav{width:120px}.set-content{padding:20px}
+  .set-box{width:100%;height:100%}
+  .set-row{flex-wrap:wrap}.set-row input[type=text],.set-row select{width:100%}
+  /* 新增响应式 / new responsive rules */
+  .preview{width:100%}
+  .preview.folded{width:40px}
+  .wsv-main{padding:22px 16px}
+  .wsv-side{width:180px}
+  .wsv-side.folded{width:0;padding:0;border:none;opacity:0}
+  .wsv-top{padding:0 12px;gap:8px}
+  .wsv-top .wsv-title{font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<!-- 首启向导 / onboarding -->
+<div class="onboard" id="onboard"><div class="ob">
+  <img src="/logo.png">
+  <h1>歡迎使用 Axima Agent</h1>
+  <div class="ob-steps" id="obSteps"><i class="on"></i><i></i><i></i></div>
+  <!-- 步骤1：语言 -->
+  <div class="ob-step on" id="obStep1">
+    <p>選擇語言 / Choose language</p>
+    <div class="langs">
+      <button data-l="zh">繁體中文</button>
+      <button data-l="cn">简体中文</button>
+      <button data-l="en">English</button>
+    </div>
+  </div>
+  <!-- 步骤2：API -->
+  <div class="ob-step" id="obStep2">
+    <div class="ob-api">
+      <label>API Base URL</label><input id="obUrl" value="https://api.pateway.ai/v1">
+      <label>API Key（留空則用本地 Ollama / leave blank for local Ollama）</label><input id="obKey" type="password" placeholder="sk-...">
+      <label>模型（留空則用預設 / leave blank for default）</label><input id="obModel" placeholder="deepseek-v4.1-flash">
+    </div>
+    <div class="ob-hint">金鑰只存本地，絶不上傳 / Key stored locally, never uploaded</div>
+  </div>
+  <!-- 步骤3：场景 -->
+  <div class="ob-step" id="obStep3">
+    <p>選擇常用場景 / Choose your default agent</p>
+    <div class="ob-scenes" id="obScenes">
+      <button data-a="coding" class="on"><b>◆</b>代码助手</button>
+      <button data-a="daily"><b>●</b>日常助手</button>
+      <button data-a="office"><b>■</b>办公助手</button>
+    </div>
+    <div class="ob-hint">之後可隨時切換 / You can switch anytime</div>
+  </div>
+  <button class="ob-next" id="obNext">下一步 / Next</button>
+</div></div>
+
+<div class="app">
+  <aside class="side" id="side">
+    <div class="side-top"><img src="/logo.png"><div class="brand">Axima<small data-i="tagline">上下文壓縮智能體</small></div><button class="side-fold" id="sideFold" title="折疊側欄 / Collapse">‹</button></div>
+    <!-- 折疊後的窄邊圖標 / narrow rail when collapsed -->
+    <div class="side-rail">
+      <button id="railNew" title="新會話 / New">＋</button>
+      <button id="railChat" title="聊天 / Chat">💬</button>
+      <button id="railSet" title="設定 / Settings">⚙</button>
+      <button id="railExpand" title="展開 / Expand">›</button>
+    </div>
+    <div class="btn-new" id="newBtn" data-i="newChat">＋ 新會話</div>
+    <div class="agent-tabs" id="agentList"></div>
+    <div class="nav">
+      <div class="nav-h"><span data-i="workspaces">項目 / PROJECTS</span><span class="sp"></span><button id="addWsBtn" title="新增項目">＋</button></div>
+      <div id="sessionList"></div>
+    </div>
+    <div class="side-b">
+      <img src="/logo.png"><span data-i="local">本機 · 已連接</span><span class="sp"></span>
+      <button id="memBtn" title="記憶">◈</button>
+      <button id="setBtn" title="設定">⚙</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <button class="menu-toggle" id="menuBtn">☰</button>
+    <div class="top">
+      <span class="agent-name" id="topAgent">◆ 代码助手</span>
+      <span class="sp"></span>
+      <span class="chip"><span id="tokTxt">0 tok</span></span>
+      <span class="chip">ctx <span class="ctxbar"><i id="ctxFill"></i></span></span>
+      <button class="icon" id="compactBtn" title="壓縮（/compact）">▤</button>
+    </div>
+
+    <div class="chat" id="chat">
+      <div class="thread" id="thread" style="display:none"></div>
+      <div class="welcome" id="welcome">
+        <img src="/logo.png">
+        <h1 data-i="welcomeTitle">接下來做什麼？</h1>
+        <p data-i="welcomeSub">選擇場景並輸入訊息。輸入 / 查看命令。</p>
+        <div class="hint-row">
+          <div class="hint" data-i="hint1">幫我規劃三日行程</div>
+          <div class="hint" data-i="hint2">用 Rust 實現 B+ 樹</div>
+          <div class="hint" data-i="hint3">寫一份會議紀要模板</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cwrap">
+      <!-- 等待狀態 / waiting status -->
+      <div class="wait-status" id="waitStatus"><span class="spin"></span><span data-i="waiting">◌ 等待中…</span></div>
+      <div class="composer">
+        <div class="slash" id="slash"></div>
+        <div class="dropdown" id="dropdown"></div>
+        <textarea id="input" rows="1" placeholder="發消息… 輸入 / 查看命令"></textarea>
+        <div class="cbar">
+          <span class="tag" id="inTag">◆ 代码助手</span>
+          <span class="sp"></span>
+        </div>
+        <div class="cbar-bot">
+          <button class="plus" id="plusBtn" title="附件/多模態">＋</button>
+          <span class="mini perm" id="permBtn">⚠ <span id="permName">允許完全訪問</span> ▾</span>
+          <span class="mini" id="folderBtn">📁 <span id="folderName">default</span> ▾</span>
+          <span class="sp"></span>
+          <span class="mini" id="modelChip">◇ <span id="inModel">deepseek-v4.1-flash</span> ▾</span>
+          <span class="mini" id="thinkChip"><span id="thinkName">medium</span> ▾</span>
+          <button class="send" id="sendBtn" title="發送">↑</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="status">
+      <span><b id="stAgent">代码助手</b></span>
+      <span id="stTok">0 tok</span><span id="stTurn">0 輪</span><span id="stTps">— tok/s</span>
+      <span class="right"><span id="stComp">未壓縮</span><span id="stBack">api</span><span>/ 命令</span></span>
+    </div>
+
+    <!-- ===== 項目工作區視圖 / project workspace view ===== -->
+    <div class="wsview" id="wsview">
+      <div class="wsv-top">
+        <button class="wsv-back" id="wsvBack">← <span data-i="back">返回</span></button>
+        <span class="wsv-title" id="wsvTitle">項目 / …</span>
+        <span class="sp"></span>
+        <button class="icon-btn" id="wsvPanelToggle" title="折疊/展開側面板 / Toggle side panel">⇥</button>
+      </div>
+      <div class="wsv-body">
+        <div class="wsv-main">
+          <div class="wsv-hero">
+            <h2 id="wsvHero">在項目中新建會話</h2>
+            <div class="wsv-composer">
+              <textarea id="wsvInput" rows="3" placeholder="發消息… 輸入 / 查看命令"></textarea>
+              <div class="wsv-cbar">
+                <span class="mini" id="wsvAgent">◇ coding</span>
+                <span class="sp"></span>
+                <button class="send" id="wsvSend" title="發送 / Send">↑</button>
+              </div>
+              <div class="cbar-bot" style="padding:0 10px 9px 12px">
+                <button class="plus" id="wsvPlus" title="附件">＋</button>
+                <span class="mini perm" id="wsvPerm">⚠ <span id="wsvPermName">允許完全訪問</span> ▾</span>
+                <span class="mini" id="wsvFolder">📁 <span id="wsvFolderName">default</span> ▾</span>
+                <span class="sp"></span>
+                <span class="mini" id="wsvModel">◇ <span id="wsvModelName">deepseek-v4.1-flash</span> ▾</span>
+                <span class="mini" id="wsvThink"><span id="wsvThinkName">medium</span> ▾</span>
+              </div>
+            </div>
+            <div class="wait-status" id="wsvWait"><span class="spin"></span><span data-i="waiting">◌ 等待中…</span></div>
+          </div>
+          <div class="wsv-recent">
+            <div class="wsv-sec-h" data-i="recent">最近會話 / RECENT</div>
+            <div id="wsvSessions"></div>
+          </div>
+        </div>
+        <!-- 右側功能面板 / right function panel -->
+        <div class="wsv-side" id="wsvSide">
+          <div class="wsv-item" id="wsvInstruct"><span class="ic">📄</span><b data-i="instructions">檔案指示</b><small data-i="add">新增</small></div>
+          <div class="wsv-item" id="wsvMemory"><span class="ic">◈</span><b data-i="memory">記憶</b><small data-i="view">查看</small></div>
+          <div class="wsv-item" id="wsvSchedule"><span class="ic">◷</span><b data-i="schedule">排程任務</b><small data-i="add">新增</small></div>
+          <div class="wsv-item" id="wsvFolder"><span class="ic">📁</span><b data-i="folder">檔案夾</b><small data-i="add">新增</small></div>
+          <div class="wsv-private">
+            <div class="wsv-sec-h" data-i="private">私人 / PRIVATE</div>
+            <div class="wsv-item" id="wsvPrivate"><span class="ic">🔒</span><b data-i="privateMemory">私人記憶</b><small data-i="view">查看</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 文件預覽面板 / file preview panel ===== -->
+    <div class="preview" id="preview">
+      <div class="pv-head">
+        <button id="pvFold" title="折疊 / Fold">⇥</button>
+        <span class="pv-name" id="pvName">檔案 / File</span>
+        <button id="pvClose" title="關閉 / Close">×</button>
+      </div>
+      <pre class="pv-body" id="pvBody"></pre>
+    </div>
+  </main>
+</div>
+
+<!-- settings：居中浮窗 / centered modal window -->
+<div class="settings" id="settings"><div class="set-box"><div class="set-head"><span data-i="settings">設定 / Settings</span><button id="setClose">×</button></div>
+  <div class="set-body">
+    <div class="set-nav" id="setNav">
+      <!-- 圖標由 JS 統一注入 SVG 線性圖標 / icons injected by JS as unified SVG line icons -->
+      <div class="sn" data-s="account"><span data-i="sAccount">帳號</span></div>
+      <div class="sn" data-s="api"><span data-i="sApi">API 與模型</span></div>
+      <div class="sn" data-s="appearance"><span data-i="sAppearance">外觀與語言</span></div>
+      <div class="sn" data-s="compression"><span data-i="sCompression">壓縮</span></div>
+      <div class="sn" data-s="permissions"><span data-i="sPerm">權限</span></div>
+      <div class="sn" data-s="modules"><span data-i="sModules">模塊測試</span></div>
+      <div class="sn" data-s="memory"><span data-i="sMemory">記憶</span></div>
+      <div class="sn" data-s="developer"><span data-i="sDeveloper">開發者</span></div>
+    </div>
+    <div class="set-content" id="setContent"></div>
+  </div>
+</div></div>
+
+<div class="modal" id="askModal"><div class="box"><h3>Agent 提問</h3><p id="askBody"></p><div class="acts" id="askOpts"></div></div></div>
+<div class="modal" id="textModal"><div class="box"><h3 id="textTitle">輸入</h3><p id="textDesc"></p><div class="acts"><button id="textCancel">取消</button><button class="p" id="textOk">確定</button></div></div></div>
+
+<!-- ===== 文件夾管理對話框 / folder manager modal ===== -->
+<div class="modal" id="folderModal"><div class="box wide">
+  <h3>工作文件夾 / Folders</h3>
+  <p>點「選擇文件夾」彈出原生檔案總管，選中後自動綁定到本項目；Git 倉庫可切換分支。/ Click to open native folder picker; selected folder is bound automatically.</p>
+  <div class="fm-add"><button id="fmPickBtn" class="fm-pick">📂 選擇文件夾 / Pick folder</button><span class="fp" id="fmPicked">尚未選擇 / Not selected</span></div>
+  <div class="fm-list" id="fmList"></div>
+  <div class="acts"><button id="fmClose">關閉 / Close</button></div>
+</div></div>
+
+<!-- ===== 項目右鍵菜單 / project context menu ===== -->
+<div class="ctx-menu" id="ctxMenu"></div>
+
+<div class="notify" id="notify"><div class="nt" id="notifyT"></div><div class="nb" id="notifyB"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const AGENTS={
+  daily:{n:'日常助手',e:'Daily',ic:'●',c:'#5a8fd6'},
+  coding:{n:'代码助手',e:'Coding',ic:'◆',c:'#e07b39'},
+  office:{n:'辦公助手',e:'Office',ic:'■',c:'#8e7cc3'}
+};
+const ICONS={
+  daily:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.6 9.6 0 0 1-4-.9L3 21l1.9-4.5A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></svg>',
+  coding:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6L2 12l6 6M16 6l6 6-6 6"/></svg>',
+  office:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>'
+};
+// 通用线性图标 / shared line icons (去 emoji，统一视觉 / unify visuals, drop emoji)
+const SVG={
+  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.6 9.6 0 0 1-4-.9L3 21l1.9-4.5A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21h-4v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3v-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5V3h4v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1H21v4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  mem:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+  folder:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>',
+};
+// 設置導航統一 SVG 線性圖標 / unified SVG line icons for settings nav (stroke-width 1.6, currentColor)
+const SET_ICONS={
+  account:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-6 7-6s7 2.1 7 6"/></svg>',
+  api:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l2 2M14 9l2 2"/></svg>',
+  appearance:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z"/></svg>',
+  compression:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 12h10M4 19h16"/><path d="M17 9l3 3-3 3"/></svg>',
+  permissions:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.4 8-8 10-4.6-2-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg>',
+  modules:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/></svg>',
+  memory:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>',
+  developer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4L2 12l6 8M16 4l6 8-6 8"/></svg>'
+};
+function injectSetIcons(){document.querySelectorAll('#setNav .sn').forEach(e=>{if(!e.querySelector('svg'))e.insertAdjacentHTML('afterbegin',SET_ICONS[e.dataset.s]||'')})}
+const I18N={
+  zh:{tagline:'上下文壓縮智能體',newChat:'＋ 新會話',workspaces:'項目 / PROJECTS',local:'本機 · 已連接',settings:'設定 / Settings',welcomeTitle:'接下來做什麼？',welcomeSub:'選擇場景並輸入訊息。輸入 / 查看命令。',hint1:'幫我規劃三日行程',hint2:'用 Rust 實現 B+ 樹',hint3:'寫一份會議紀要模板',sAccount:'帳號',sApi:'API 與模型',sAppearance:'外觀與語言',sCompression:'壓縮',sPerm:'權限',sModules:'模塊測試',sMemory:'記憶',sDeveloper:'開發者',waiting:'◌ 等待中…',back:'返回',recent:'最近會話 / RECENT',instructions:'檔案指示',add:'新增',memory:'記憶',view:'查看',schedule:'排程任務',folder:'檔案夾',private:'私人 / PRIVATE',privateMemory:'私人記憶'},
+  cn:{tagline:'上下文压缩智能体',newChat:'＋ 新会话',workspaces:'项目 / PROJECTS',local:'本机 · 已连接',settings:'设置 / Settings',welcomeTitle:'接下来做什么？',welcomeSub:'选择场景并输入消息。输入 / 查看命令。',hint1:'帮我规划三日行程',hint2:'用 Rust 实现 B+ 树',hint3:'写一份会议纪要模板',sAccount:'账号',sApi:'API 与模型',sAppearance:'外观与语言',sCompression:'压缩',sPerm:'权限',sModules:'模块测试',sMemory:'记忆',sDeveloper:'开发者',waiting:'◌ 等待中…',back:'返回',recent:'最近会话 / RECENT',instructions:'文件指示',add:'新增',memory:'记忆',view:'查看',schedule:'排程任务',folder:'文件夹',private:'私人 / PRIVATE',privateMemory:'私人记忆'},
+  en:{tagline:'Verifiable context compression',newChat:'＋ New chat',workspaces:'PROJECTS',local:'Local · Connected',settings:'Settings',welcomeTitle:'What next?',welcomeSub:'Pick an agent and type. Use / for commands.',hint1:'Plan a 3-day trip',hint2:'Implement B+ tree in Rust',hint3:'Write meeting notes template',sAccount:'Account',sApi:'API & Models',sAppearance:'Appearance & Language',sCompression:'Compression',sPerm:'Permissions',sModules:'Module tests',sMemory:'Memory',sDeveloper:'Developer',waiting:'◌ Waiting…',back:'Back',recent:'RECENT CHATS',instructions:'Instructions',add:'Add',memory:'Memory',view:'View',schedule:'Schedule',folder:'Folders',private:'PRIVATE',privateMemory:'Private memory'}
+};
+let lang='zh',cur='coding',busy=false,slashOpen=false,slashIdx=0;
+let sentHistory=[], historyIdx=-1;  // 键盘导航：已发消息历史 / keyboard nav: sent-message history
+let models=[],workspace='default',thinkLevel='medium',perm='full',plugins=[];
+// ===== 新增狀態 / new state =====
+let wsName='';            // 當前打開的項目工作區 / currently opened project workspace
+let projectMeta={};       // 項目 pinned/archived 緩存（後端 projects 不返回 meta）/ project meta cache
+let previewOpen=false;    // 文件預覽面板是否打開 / whether file preview is open
+const $=id=>document.getElementById(id);
+function t(k){return (I18N[lang]||I18N.zh)[k]||k}
+function applyI18n(){document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i))}
+function toast(m){const x=$('toast');x.textContent=m;x.classList.add('show');clearTimeout(x._t);x._t=setTimeout(()=>x.classList.remove('show'),2200)}
+function notify(title,body){try{if(Notification.permission==='granted')new Notification(title,{body})}catch(e){}const n=$('notify');$('notifyT').textContent=title;$('notifyB').textContent=body;n.classList.add('show');clearTimeout(n._t);n._t=setTimeout(()=>n.classList.remove('show'),5000)}
+async function api(p,b){const o=b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{};const r=await fetch(p,o);return r.json()}
+
+// onboarding
+let obStep=0;
+function initOnboard(){
+  if(location.search.indexOf('skip=1')>=0){localStorage.setItem('axima_onboarded','1');startApp();return}
+  if(localStorage.getItem('axima_onboarded')){startApp();return}
+  $('onboard').classList.add('show');
+  $('onboard').querySelectorAll('.langs button').forEach(b=>b.onclick=()=>{
+    $('onboard').querySelectorAll('.langs button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');lang=b.dataset.l;
+  });
+  // 场景选择 / default agent selection
+  $('obScenes').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    $('obScenes').querySelectorAll('button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+  });
+  function showStep(n){
+    obStep=n;
+    for(let i=1;i<=3;i++)$('obStep'+i).classList.toggle('on',i===n);
+    $('obSteps').querySelectorAll('i').forEach((el,i)=>el.classList.toggle('on',i===n-1));
+    $('obNext').textContent=n===3?'開始 / Start':(n===2?'下一步 / Next':'繼續 / Continue');
+  }
+  showStep(1);
+  $('obNext').onclick=async()=>{
+    if(obStep<3){showStep(obStep+1);return}
+    // 最终步：保存配置 / final step: save config
+    const cfg={};
+    if($('obUrl').value)cfg.api_base_url=$('obUrl').value;
+    if($('obKey').value)cfg.api_key=$('obKey').value;
+    if($('obModel').value)cfg.api_model=$('obModel').value;
+    if(!$('obKey').value)cfg.backend='ollama';  // 无 key 用本地 Ollama
+    try{await api('/api/config',{config:cfg})}catch(e){}
+    const picked=$('obScenes').querySelector('button.on');
+    const defAgent=picked?picked.dataset.a:'coding';
+    try{await api('/api/agent',{name:defAgent})}catch(e){}
+    localStorage.setItem('axima_onboarded','1');localStorage.setItem('axima_lang',lang);
+    localStorage.setItem('axima_default_agent',defAgent);
+    $('onboard').classList.remove('show');startApp();toast('設定完成 / Ready');
+  };
+}
+// 统一图标：去 emoji，改 SVG 线性 / unify icons: drop emoji, use SVG line icons
+function unifyIcons(){
+  const map={railChat:SVG.chat,railSet:SVG.gear,railNew:SVG.plus,newBtn:SVG.plus,
+             memBtn:SVG.mem,setBtn:SVG.gear,folderBtn:SVG.folder,plusBtn:SVG.plus};
+  Object.entries(map).forEach(([id,svg])=>{
+    const el=$(id);if(!el)return;
+    // 去掉开头的 emoji，保留其余文字；即使只剩图标也替换 / strip leading emoji, keep rest
+    const rest=el.innerHTML.replace(/^[\s]*[＋💬⚙◈📁↑]+/,'');
+    el.innerHTML=svg+(rest?' '+rest:'');
+  });
+}
+async function startApp(){
+  // 恢復本地狀態 / restore local state
+  try{projectMeta=JSON.parse(localStorage.getItem('axima_project_meta')||'{}')}catch(e){projectMeta={}}
+  try{if(localStorage.getItem('axima_side_collapsed')==='1')$('side').classList.add('collapsed')}catch(e){}
+  injectSetIcons();renderAgents();applyI18n();unifyIcons();stat();loadSessions();loadModels();
+  // 同步後端會話狀態（agent/workspace）到前端，避免刷新後狀態不一致
+  try{const r=await api('/api/status');if(r){applySessionState({agent:r.agent,workspace:r.workspace,model:r.model})}}catch(e){}
+}
+
+function renderAgents(){
+  $('agentList').innerHTML=Object.entries(AGENTS).map(([k,a])=>`<div class="at ${k===cur?'on':''}" data-a="${k}">${ICONS[k]}<span class="lb">${a.e}</span></div>`).join('');
+  $('agentList').querySelectorAll('[data-a]').forEach(e=>e.onclick=()=>switchAgent(e.dataset.a));
+  const a=AGENTS[cur];$('topAgent').textContent=a.ic+' '+a.n;$('inTag').textContent=a.ic+' '+a.n;$('stAgent').textContent=a.n;
+}
+async function switchAgent(k){
+  if(k===cur)return;cur=k;renderAgents();await api('/api/agent',{name:k});
+  $('thread').innerHTML='';$('thread').style.display='none';$('welcome').style.display='block';
+  // 同步项目工作区的场景标签 / sync workspace view agent label
+  if($('wsvAgent'))$('wsvAgent').textContent='◇ '+AGENTS[cur].n;
+  loadSessions();toast('已切換：'+AGENTS[k].n+' · 新對話');
+}
+
+async function loadModels(){
+  try{const r=await api('/api/models');models=r.models||[];
+    $('inModel').textContent=(r.current||models[0]||'').replace('deepseek-','');
+    if(r.current_thinking){thinkLevel=r.current_thinking;$('thinkName').textContent=thinkLevel}
+  }catch(e){}
+}
+function md(s){
+  s=s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  s=s.replace(/```[\w]*\n?([\s\S]*?)```/g,(_,c)=>`<pre><code>${c.trim()}</code></pre>`);
+  s=s.replace(/`([^`]+)`/g,'<code>$1</code>');
+  s=s.replace(/^### (.+)$/gm,'<h3>$1</h3>').replace(/^## (.+)$/gm,'<h2>$1</h2>').replace(/^# (.+)$/gm,'<h1>$1</h1>');
+  s=s.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+  s=s.replace(/^&gt; (.+)$/gm,'<blockquote>$1</blockquote>');
+  s=s.replace(/^[*-] (.+)$/gm,'<li>$1</li>');
+  s=s.replace(/(<li>[\s\S]*?<\/li>)+/g,m=>`<ul>${m}</ul>`);
+  return s.split(/\n{2,}/).map(b=>/^<(h\d|ul|pre|blockquote)/.test(b.trim())?b:`<p>${b.replace(/\n/g,'<br>')}</p>`).join('');
+}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+// 從消息/工具結果提取文件引用 / extract file references from message or tool result
+function extractFiles(content,toolResult){
+  const out=[];
+  const re=/\[file:\s*([^\]\n]+)\]/gi;let m;   // [file: path] 標記 / marker
+  while((m=re.exec(content||'')))out.push({name:m[1].trim(),content:toolResult||''});
+  if(!out.length&&toolResult){
+    // 工具結果中的文件路徑（常見源碼/文本擴展名）/ file paths in tool result
+    const re2=/([A-Za-z]:\\[^\s"'<>]+?|[^\s"'<>]+\.(?:py|js|ts|tsx|json|md|txt|html|css|rs|go|java|c|cpp|h|yml|yaml|toml|sh|csv|xml|log|ini))/gi;
+    let m2;const seen={};
+    while((m2=re2.exec(toolResult))){const p=m2[1].trim();if(!seen[p]){seen[p]=1;out.push({name:p,content:toolResult})}}
+  }
+  return out.slice(0,6);
+}
+function addMsg(role,content,tool,reasoning){
+  $('welcome').style.display='none';$('thread').style.display='block';
+  const d=document.createElement('div');d.className='msg '+(role==='user'?'user':'ai');const a=AGENTS[cur];
+  let body=role==='user'?`<div class="bubble">${md(content)}</div>`:`<div class="md">${md(content)}</div>`;
+  // 思考过程折叠块 / collapsible reasoning block (top-level, before answer)
+  if(reasoning&&role==='ai'){
+    body=`<div class="reasoning"><div class="rh"><span>◇</span>思考過程 / Reasoning（點擊展開）<span class="tl-spacer"></span><span>▾</span></div><div class="rb">${esc(reasoning)}</div></div>`+body;
+  }
+  if(tool)body+=`<div class="tool-card"><div class="h"><span>⚙</span>工具：${esc(tool.tool)}（點擊展開）</div><div class="b">${esc(tool.result||'')}</div></div>`;
+  // 可點擊文件卡片，點擊打開右側預覽 / clickable file chips open preview panel
+  window._previewFiles=window._previewFiles||[];
+  extractFiles(content,tool&&tool.result).forEach(f=>{
+    const idx=window._previewFiles.push(f)-1;
+    body+=`<div class="file-chip" data-fi="${idx}">📄 ${esc(f.name.split(/[\\/]/).pop())}</div>`;
+  });
+  d.innerHTML=`<div class="who">${role==='user'?'<span class="u">你</span>':`<img src="/logo.png">`}<span>${role==='user'?'你':a.n}</span></div><div class="body">${body}</div>`+
+    (role==='ai'?`<div class="msg-act"><span data-act="copy">複製</span><span data-act="regen">重新生成</span></div>`:'');
+  $('thread').appendChild(d);
+  const rsn=d.querySelector('.reasoning');if(rsn)rsn.querySelector('.rh').onclick=()=>rsn.classList.toggle('open');
+  if(tool){const tc=d.querySelector('.tool-card');tc.querySelector('.h').onclick=()=>tc.classList.toggle('open')}
+  d.querySelectorAll('.file-chip').forEach(ch=>ch.onclick=()=>{const f=window._previewFiles[+ch.dataset.fi];if(f)openPreview(f.name,f.content)});
+  d.querySelectorAll('.msg-act span').forEach(sp=>sp.onclick=()=>{if(sp.dataset.act==='copy'){navigator.clipboard?.writeText(content);toast('已複製')}else{$('input').value=content||'繼續';send()}});
+  $('chat').scrollTop=$('chat').scrollHeight;
+}
+function addTimeline(steps){
+  if(!steps||!steps.length)return null;
+  $('welcome').style.display='none';$('thread').style.display='block';
+  const d=document.createElement('div');d.className='timeline';
+  const tools=steps.filter(s=>s.kind==='tool').length;
+  const totalMs=steps.reduce((a,s)=>a+(s.ms||0),0);
+  const stepsHtml=steps.map((s,i)=>{
+    const cls=s.kind==='limit'?'':(s.ok?'ok':'err');
+    const dot=s.kind==='limit'?'…':(s.ok?'✓':'!');
+    const label=s.kind==='limit'
+      ? `<span class="tl-label">${esc(s.result||'已達上限')}</span>`
+      : `<span class="tl-label">第 ${s.round} 步 · <span class="tool-name">${esc(s.tool||'工具')}</span><span class="tl-ms">${s.ms!=null?s.ms+'ms':''}</span></span>`;
+    let extra='';
+    if(s.kind==='tool'&&s.args&&Object.keys(s.args).length){
+      extra+=`<div class="tl-args">${esc(JSON.stringify(s.args))}</div>`;
+    }
+    if(s.result&&s.kind==='tool'){
+      extra+=`<div class="tl-result">${esc(s.result)}</div>`;
+    }
+    return `<div class="tl-step ${cls}"><span class="tl-dot">${dot}</span>${label}${extra}</div>`;
+  }).join('');
+  d.innerHTML=`<div class="tl-head"><span class="tl-badge">AGENT</span><span>執行過程 · ${tools} 次工具 · ${totalMs}ms</span><span class="tl-spacer"></span><span>▾</span></div><div class="tl-body">${stepsHtml}</div>`;
+  const head=d.querySelector('.tl-head');
+  head.onclick=()=>d.classList.toggle('collapsed');
+  $('thread').appendChild(d);
+  $('chat').scrollTop=$('chat').scrollHeight;
+  return d;
+}
+// 加载会话后同步前端状态：避免后端 agent/workspace 已变、前端 cur 仍是旧的（状态污染）
+function applySessionState(r){
+  if(!r)return;
+  if(r.agent&&AGENTS[r.agent]&&r.agent!==cur){cur=r.agent;renderAgents()}
+  if(r.workspace&&r.workspace!=='default'){
+    workspace=r.workspace;
+    $('folderName').textContent=r.workspace;
+    if($('wsvFolderName'))$('wsvFolderName').textContent=r.workspace;
+  }
+  if(r.model){$('inModel').textContent=String(r.model).replace('deepseek-','')}
+}
+function addAskCard(question,options,onAnswer){
+  $('welcome').style.display='none';$('thread').style.display='block';
+  const d=document.createElement('div');d.className='ask-card';
+  d.innerHTML=`<div class="q">${esc(question)}</div><div class="opts">${options.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
+  $('thread').appendChild(d);
+  d.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{onAnswer(options[+b.dataset.i]);d.remove()});
+  $('chat').scrollTop=$('chat').scrollHeight;
+}
+async function send(){
+  if(busy)return;let text=$('input').value.trim();if(!text)return;
+  if(text.startsWith('/')){handleCmd(text);$('input').value='';return}
+  // 只在「明确要求压缩」时拦截；避免误伤「解释压缩原理」等问题
+  if(/^(请|幫我|帮我)?(壓縮|压缩|compact)(上下文|對話|对话|历史|歷史)?[\s。!！]*$/i.test(text.trim())){
+    $('input').value='';addMsg('user',text);const r=await api('/api/compact',{});
+    addMsg('ai',r.compressed?'已壓縮上下文。關鍵資訊已保留。':'歷史太短，暫不需壓縮。');toast(r.compressed?'已壓縮':'無需壓縮');stat();return;
+  }
+  sentHistory.push(text);historyIdx=-1;  // 键盘导航历史 / keyboard nav history
+  $('input').value='';auto();addMsg('user',text);busy=true;$('sendBtn').disabled=true;
+  // 等待狀態：真 Agent 體感 — 階段式進度文字 / staged progress text
+  const waitEl=$('waitStatus');waitEl.classList.add('show');
+  let stage=0;const stages=['◌ 思考中…','⚙ 正在執行工具…','◇ 正在整合結果…'];
+  waitEl.querySelector('[data-i="waiting"]').textContent=stages[0];
+  const stageTimer=setInterval(()=>{stage=(stage+1)%stages.length;waitEl.querySelector('[data-i="waiting"]').textContent=stages[stage]},1400);
+  try{
+    const r=await api('/api/chat',{message:text,agent:cur});
+    clearInterval(stageTimer);
+    if(r.error)addMsg('ai','[錯誤] '+(r.reply||'請求失敗'));
+    else{
+      if(r.steps&&r.steps.length)addTimeline(r.steps); // Agent 執行時間線 / execution timeline
+      addMsg('ai',r.reply||'(空)',r.tool,r.reasoning);
+      if(r.compressed)toast('已自動壓縮');
+      stat(r.tokens);
+    }
+    if(r.ask)addAskCard(r.ask.question,r.ask.options||['是','否'],ans=>{api('/api/ask/answer',{id:r.ask.id,answer:ans});toast('已回答：'+ans)});
+    if(r.done)notify('Axima Agent','回答已完成');
+  }catch(e){clearInterval(stageTimer);addMsg('ai','[連線錯誤] '+e.message+' — 請確認服務已啟動')}
+  busy=false;$('sendBtn').disabled=false;waitEl.classList.remove('show');
+  waitEl.querySelector('[data-i="waiting"]').textContent=t('waiting');loadSessions();
+}
+function baseCmds(){return [
+  ['/compact','壓縮當前對話'],['/undo','撤銷上一輪'],['/new','新會話'],
+  ['/agent daily|coding|office','切換場景'],['/model','模型選擇'],['/parallel q1|q2','並發提問'],
+  ['/modules','列出可調用模塊'],['/moduletest','測試所有模塊'],['/help','所有命令']]}
+async function handleCmd(cmd){
+  const c=cmd.trim().split(/\s+/);const h=c[0];
+  switch(h){
+    case '/compact':{addMsg('user',cmd);const r=await api('/api/compact',{});addMsg('ai',r.compressed?'已壓縮上下文。':'歷史太短，無需壓縮。');stat();break}
+    case '/undo':await api('/api/undo',{});$('thread').innerHTML='';toast('已撤銷');break;
+    case '/new':$('thread').innerHTML='';$('thread').style.display='none';$('welcome').style.display='block';await api('/api/new',{});toast('新會話');break;
+    case '/agent':{const k=(c[1]||'').toLowerCase();if(AGENTS[k])switchAgent(k);else toast('用法：/agent daily|coding|office');break}
+    case '/model':showDropdown('model');break;
+    case '/parallel':{const qs=cmd.slice('/parallel'.length).trim().split('|').map(x=>x.trim()).filter(Boolean);if(qs.length<2){toast('用法：/parallel q1|q2');break}addMsg('user',cmd);const r=await api('/api/parallel',{questions:qs});addMsg('ai',`已並發啟動 ${r.tasks.length} 個任務。結果將在完成後通知。`);notify('並發任務',qs.length+' 個問題處理中');break}
+    case '/modules':{addMsg('user',cmd);const r=await api('/api/modules');addMsg('ai',r.modules.map(m=>m.name+' — '+m.description+' ['+m.status+']').join('\n'));break}
+    case '/moduletest':{addMsg('user',cmd);const r=await api('/api/modules/selftest');const rep=r.report||[];addMsg('ai',`模塊測試：${rep.filter(x=>x.ok).length}/${rep.length} 通過\n`+rep.map(x=>(x.ok?'✓ ':'✗ ')+x.name+' '+x.detail).join('\n'));break}
+    case '/help':addMsg('user',cmd);addMsg('ai',baseCmds().map(x=>x[0]+' — '+x[1]).join('\n'));break;
+    default:toast('未知命令：'+h+'，輸入 /help 查看');
+  }
+}
+function auto(){const t=$('input');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,150)+'px'}
+$('input').oninput=()=>{auto();renderSlash()};
+$('input').onkeydown=e=>{
+  if(slashOpen){
+    if(e.key==='ArrowDown'){e.preventDefault();slashIdx=(slashIdx+1)%baseCmds().length;hlSlash();return}
+    if(e.key==='ArrowUp'){e.preventDefault();slashIdx=(slashIdx-1+baseCmds().length)%baseCmds().length;hlSlash();return}
+    if(e.key==='Tab'||(e.key==='Enter'&&!e.ctrlKey)){e.preventDefault();$('input').value=baseCmds()[slashIdx][0]+' ';closeSlash();$('input').focus();return}
+    if(e.key==='Escape'){closeSlash();return}
+  }
+  // ↑↓ 浏览已发消息历史 / browse sent-message history
+  if(e.key==='ArrowUp'&&!e.ctrlKey&&!e.metaKey&&sentHistory.length){
+    if(historyIdx===-1)historyIdx=sentHistory.length;
+    historyIdx=Math.max(0,historyIdx-1);e.preventDefault();
+    $('input').value=sentHistory[historyIdx];auto();return;
+  }
+  if(e.key==='ArrowDown'&&!e.ctrlKey&&!e.metaKey&&historyIdx>=0){
+    historyIdx=Math.min(sentHistory.length,historyIdx+1);e.preventDefault();
+    $('input').value=historyIdx>=sentHistory.length?'':sentHistory[historyIdx];auto();return;
+  }
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();send()}
+};
+// 全局快捷键 / global shortcuts: Ctrl+K 聚焦输入, Esc 关闭弹窗
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('input').focus()}
+  if(e.key==='Escape'){
+    ['askModal','textModal','folderModal','settings'].forEach(id=>{
+      const el=$(id);if(el&&el.classList.contains('show'))el.classList.remove('show');
+    });
+    closeSlash();
+  }
+});
+function renderSlash(){
+  const v=$('input').value;
+  if(v.startsWith('/')){
+    const q=v.split(/\s+/)[0];const list=baseCmds().filter(c=>c[0].startsWith(q));
+    if(!list.length){closeSlash();return}
+    $('slash').innerHTML='<div class="si-h">命令 / COMMANDS</div>'+list.map((c,i)=>`<div class="si ${i===slashIdx?'hl':''}" data-i="${i}"><code>${c[0]}</code><span>${c[1]}</span></div>`).join('');
+    $('slash').classList.add('show');slashOpen=true;
+    $('slash').querySelectorAll('.si').forEach(e=>e.onclick=()=>{$('input').value=list[+e.dataset.i][0]+' ';closeSlash();$('input').focus()});
+  }else closeSlash();
+}
+function hlSlash(){$('slash').querySelectorAll('.si').forEach((e,i)=>e.classList.toggle('hl',i===slashIdx))}
+function closeSlash(){$('slash').classList.remove('show');slashOpen=false;slashIdx=0}
+$('sendBtn').onclick=send;
+document.querySelectorAll('.hint').forEach(h=>h.onclick=()=>{$('input').value=h.textContent;auto();$('input').focus()});
+
+// Dropdowns: model / think / perm / folder
+function showDropdown(type){
+  const d=$('dropdown');let items=[],title='';
+  if(type==='model'){title='模型 / MODEL';const curLabel=String($('inModel').textContent).trim();items=models.map(m=>({v:m,label:m,on:String(m).replace('deepseek-','')===curLabel||m===curLabel}))}
+  else if(type==='think'){title='思考程度 / EFFORT';items=['minimal','low','medium','high','max'].map(x=>({v:x,label:x,on:x===thinkLevel}))}
+  else if(type==='perm'){title='權限 / PERMISSION';items=[['full','允許完全訪問'],['ask','每次詢問'],['read','只讀']].map(([v,l])=>({v,label:l,on:v===perm}))}
+  else if(type==='folder'){
+    title='工作文件夾 / WORKSPACE';
+    items=[{v:'__new__',label:'＋ 新建項目 / New project'},{v:'__pick__',label:'＋ 選擇文件夾 / Pick folder'}];
+    items=items.concat((window._ws||['default']).map(w=>({v:w,label:'📁 '+w,on:w===workspace})));
+  }
+  d.innerHTML=`<div class="dh">${title}</div>`+items.map((x,i)=>`<div class="di ${x.on?'on':''}" data-i="${i}"><span class="ck">${x.on?'✓':''}</span>${esc(x.label)}</div>`).join('');
+  d.classList.add('show');
+  d.querySelectorAll('.di').forEach(e=>e.onclick=async()=>{
+    const x=items[+e.dataset.i];d.classList.remove('show');
+    if(x.v==='__new__'){const n=prompt('項目名稱 / Project name:');if(n){await api('/api/workspace/create',{name:n});workspace=n;$('folderName').textContent=n;loadSessions()}return}
+    if(x.v==='__pick__'){openFolderModal();return} // 打開文件夾管理對話框 / open folder manager
+    if(type==='model'){$('inModel').textContent=x.v.replace('deepseek-','');if($('wsvModelName'))$('wsvModelName').textContent=x.v.replace('deepseek-','');await api('/api/config',{config:{api_model:x.v}});toast('模型：'+x.v)}
+    else if(type==='think'){thinkLevel=x.v;$('thinkName').textContent=x.v;if($('wsvThinkName'))$('wsvThinkName').textContent=x.v;await api('/api/config',{config:{thinking_level:x.v}});toast('思考程度：'+x.v)}
+    else if(type==='perm'){perm=x.v;$('permName').textContent=x.label;if($('wsvPermName'))$('wsvPermName').textContent=x.label;toast('權限：'+x.label)}
+    else if(type==='folder'){workspace=x.v;$('folderName').textContent=x.v;if($('wsvFolderName'))$('wsvFolderName').textContent=x.v;await api('/api/workspace',{name:x.v});loadSessions();toast('項目：'+x.v)}
+  });
+}
+$('modelChip').onclick=()=>showDropdown('model');
+$('thinkChip').onclick=()=>showDropdown('think');
+$('permBtn').onclick=()=>showDropdown('perm');
+$('folderBtn').onclick=async()=>{try{window._ws=(await api('/api/workspaces')).workspaces||['default']}catch(e){window._ws=['default']}showDropdown('folder')};
+$('plusBtn').onclick=()=>toast('＋ 附件 / 圖片 / 文件（多模態結構已準備）');
+// 项目工作区输入框控件 / project workspace composer controls
+if($('wsvModel'))$('wsvModel').onclick=()=>showDropdown('model');
+if($('wsvThink'))$('wsvThink').onclick=()=>showDropdown('think');
+if($('wsvPerm'))$('wsvPerm').onclick=()=>showDropdown('perm');
+if($('wsvFolder'))$('wsvFolder').onclick=async()=>{try{window._ws=(await api('/api/workspaces')).workspaces||['default']}catch(e){window._ws=['default']}showDropdown('folder')};
+if($('wsvPlus'))$('wsvPlus').onclick=()=>toast('＋ 附件 / 圖片 / 文件');
+
+async function stat(tk){
+  try{const s=await api('/api/status');if(tk!=null)s.tokens=tk;
+    $('tokTxt').textContent=(s.tokens||0)+' tok';$('stTok').textContent=(s.tokens||0)+' tok';$('stTurn').textContent=(s.turns||0)+' 輪';$('stBack').textContent=s.backend||'api';
+    $('stComp').textContent=s.compressed?'已壓縮':'未壓縮';if(s.tps)$('stTps').textContent=s.tps+' tok/s';
+    const pct=Math.min(100,Math.round((s.tokens||0)/(s.limit||8000)*100));
+    $('ctxFill').style.width=pct+'%';$('ctxFill').style.background=pct>80?'var(--red)':pct>50?'var(--orange)':'var(--blue)';
+  }catch(e){}
+}
+async function loadSessions(){
+  try{
+    // 並行拉取項目列表 + 當前 agent 的會話 / fetch projects + sessions in parallel
+    const [pj,ls]=await Promise.all([
+      api('/api/projects').catch(()=>({projects:[]})),
+      api('/api/sessions?agent='+encodeURIComponent(cur)).catch(()=>[])
+    ]);
+    let projects=(pj&&pj.projects)||[];
+    // 置頂項目排前 / pinned projects first
+    projects=projects.slice().sort((a,b)=>{
+      const pa=projectMeta[a]&&projectMeta[a].pinned?1:0;
+      const pb=projectMeta[b]&&projectMeta[b].pinned?1:0;
+      if(pa!==pb)return pb-pa;
+      return String(a).localeCompare(String(b));
+    });
+    const l=Array.isArray(ls)?ls:[]; // 防禦：API 異常返回非陣列 / guard against non-array API response
+    const groups={};l.forEach(s=>{(groups[s.workspace||'default']=groups[s.workspace||'default']||[]).push(s)});
+    // 合併沒有會話的項目 / merge projects with no sessions
+    projects.forEach(p=>{if(!groups[p])groups[p]=[]});
+    if(!projects.length&&!l.length){$('sessionList').innerHTML='<div class="empty">尚無對話 / No chats</div>';return}
+    const order=projects.length?projects:Object.keys(groups);
+    $('sessionList').innerHTML=order.map(ws=>{
+      const arr=groups[ws]||[];const m=projectMeta[ws]||{};
+      const pin=m.pinned?'📌 ':'';const arc=m.archived?' <span style="color:var(--fg3)">(已封存)</span>':'';
+      return `<div class="ws-group"><div class="ws-head" data-ws="${esc(ws)}"><span class="arw">▾</span><span class="nm">${pin}📁 ${esc(ws)}${arc}</span><span class="cnt">${arr.length}</span></div>${arr.map(s=>`<div class="sess" data-p="${encodeURIComponent(s.id)}"><span class="nm">${esc(s.name)}</span><span class="tm">${esc(s.time)}</span></div>`).join('')}</div>`;
+    }).join('');
+    // 點擊項目名 → 進入工作區；箭頭 → 折疊 / click project → workspace; arrow → fold
+    $('sessionList').querySelectorAll('.ws-head').forEach(e=>{
+      e.onclick=ev=>{
+        if(ev.target.classList.contains('arw')){
+          const g=e.parentElement;g.querySelectorAll('.sess').forEach(s=>s.style.display=s.style.display==='none'?'':'none');
+          const a=e.querySelector('.arw');a.textContent=a.textContent==='▾'?'▸':'▾';return;
+        }
+        openWorkspace(e.dataset.ws);
+      };
+      e.oncontextmenu=ev=>{ev.preventDefault();showCtxMenu(ev.clientX,ev.clientY,e.dataset.ws)};
+    });
+    $('sessionList').querySelectorAll('.sess').forEach(e=>e.onclick=async()=>{
+      const r=await api('/api/session?id='+e.dataset.p);applySessionState(r);$('thread').innerHTML='';(r.messages||[]).forEach(m=>addMsg(m.role,m.content));toast('已載入對話');closeWorkspace();
+    });
+  }catch(e){console.error('loadSessions',e)}
+}
+
+// ============================================================
+// 項目工作區 / Project workspace
+// ============================================================
+async function openWorkspace(name){
+  wsName=name;
+  $('wsview').classList.add('show');
+  $('wsvTitle').textContent='項目 / '+name;
+  $('wsvHero').textContent='在 '+name+' 中新建會話';
+  $('wsvInput').value='';
+  $('wsvAgent').textContent='◇ '+AGENTS[cur].n;
+  // 通知後端當前工作區，會話歸入此項目 / tell backend current workspace
+  try{await api('/api/workspace',{name:name})}catch(e){}
+  await renderWorkspaceSessions();
+  $('wsvInput').focus();
+}
+function closeWorkspace(){
+  $('wsview').classList.remove('show');wsName='';
+}
+async function renderWorkspaceSessions(){
+  if(!wsName)return;
+  try{
+    // 該項目全部會話（不分 agent）/ all sessions of this project (any agent)
+    const l=await api('/api/sessions?workspace='+encodeURIComponent(wsName));
+    if(!l||!l.length){$('wsvSessions').innerHTML='<div class="empty">尚無會話 / No sessions yet</div>';return}
+    $('wsvSessions').innerHTML=l.map(s=>`<div class="wsv-sess" data-p="${encodeURIComponent(s.id)}"><span class="ic">💬</span><span class="nm">${esc(s.name)}</span><span class="tm">${esc(s.time)} · ${AGENTS[s.agent]?AGENTS[s.agent].n:esc(s.agent||'')}</span><button class="del" data-del="${encodeURIComponent(s.id)}" title="刪除 / Delete">×</button></div>`).join('');
+    $('wsvSessions').querySelectorAll('.wsv-sess').forEach(e=>e.onclick=ev=>{
+      if(ev.target.classList.contains('del'))return;
+      api('/api/session?id='+e.dataset.p).then(r=>{applySessionState(r);closeWorkspace();$('thread').innerHTML='';(r.messages||[]).forEach(m=>addMsg(m.role,m.content));toast('已載入對話')});
+    });
+    $('wsvSessions').querySelectorAll('.del').forEach(b=>b.onclick=async ev=>{
+      ev.stopPropagation();
+      // 後端無刪除 session 端點，提示用戶 / no delete-session endpoint on backend
+      toast('刪除會話請用 /new 或項目右鍵刪除');
+    });
+  }catch(e){$('wsvSessions').innerHTML='<div class="empty">載入失敗 / Load failed</div>'}
+}
+async function workspaceSend(){
+  if(busy)return;const text=$('wsvInput').value.trim();if(!text)return;
+  if(text.startsWith('/')){toast('請在主聊天使用命令 / Use commands in main chat');return}
+  $('wsvInput').value='';busy=true;$('wsvSend').disabled=true;$('wsvWait').classList.add('show');
+  try{
+    const r=await api('/api/chat',{message:text,agent:cur});
+    if(r.error)toast('[錯誤] '+(r.reply||'請求失敗'));
+    else{toast('已發送到 '+wsName);if(r.compressed)toast('已自動壓縮');stat(r.tokens)}
+  }catch(e){toast('[連線錯誤] '+e.message)}
+  busy=false;$('wsvSend').disabled=false;$('wsvWait').classList.remove('show');
+  renderWorkspaceSessions();loadSessions();
+}
+
+// ============================================================
+// 右鍵菜單 / context menu (項目操作 / project actions)
+// ============================================================
+function saveProjectMeta(){try{localStorage.setItem('axima_project_meta',JSON.stringify(projectMeta))}catch(e){}}
+function showCtxMenu(x,y,name){
+  const c=$('ctxMenu');const m=projectMeta[name]||{};
+  const items=[
+    ['pin',m.pinned?'取消置頂 / Unpin':'置頂 / Pin'],
+    ['reorder','重新排序 / Reorder'],
+    ['edit','編輯詳情 / Edit'],
+    ['archive',m.archived?'取消封存 / Unarchive':'封存 / Archive'],
+    ['delete','刪除 / Delete',true]
+  ];
+  c.innerHTML=items.map(([k,l,dg])=>`<div class="ci ${dg?'danger':''}" data-k="${k}"><span class="cic"></span>${l}</div>`).join('');
+  // 稳健定位：clamp 到视口内，避免负数或超界 / clamp to viewport
+  const mw=180, mh=items.length*36+12;
+  const px=Math.max(4,Math.min(Number(x)||0,window.innerWidth-mw-4));
+  const py=Math.max(4,Math.min(Number(y)||0,window.innerHeight-mh-4));
+  c.style.left=px+'px';c.style.top=py+'px';
+  c.classList.add('show');c._name=name;
+  c.querySelectorAll('.ci').forEach(e=>e.onclick=()=>{hideCtxMenu();ctxAction(e.dataset.k,name)});
+}
+function hideCtxMenu(){$('ctxMenu').classList.remove('show')}
+document.addEventListener('click',e=>{if(!e.target.closest('#ctxMenu'))hideCtxMenu()});
+async function ctxAction(k,name){
+  if(k==='pin'){
+    projectMeta[name]=projectMeta[name]||{};projectMeta[name].pinned=!projectMeta[name].pinned;
+    saveProjectMeta();await api('/api/project/update',{name,pinned:projectMeta[name].pinned});
+    toast(projectMeta[name].pinned?'已置頂 / Pinned':'已取消置頂 / Unpinned');loadSessions();
+  }else if(k==='reorder'){
+    // 重新排序：按名称 A→Z，清除置頂 / reorder A→Z, clear pins
+    Object.keys(projectMeta).forEach(n=>projectMeta[n].pinned=false);saveProjectMeta();
+    toast('已按名稱排序 / Sorted by name');loadSessions();
+  }else if(k==='edit'){
+    const n=prompt('編輯項目名稱 / Edit project name:',name);
+    if(n&&n!==name){
+      // 後端無重命名端點：新建 + 刪除舊 / no rename endpoint: create new + delete old
+      await api('/api/workspace/create',{name:n});await api('/api/project/delete',{name:name});
+      delete projectMeta[name];projectMeta[n]=projectMeta[n]||{};saveProjectMeta();
+      toast('已重命名 / Renamed');loadSessions();
+    }
+  }else if(k==='archive'){
+    projectMeta[name]=projectMeta[name]||{};projectMeta[name].archived=!projectMeta[name].archived;
+    saveProjectMeta();await api('/api/project/update',{name,archived:projectMeta[name].archived});
+    toast(projectMeta[name].archived?'已封存 / Archived':'已取消封存 / Unarchived');loadSessions();
+  }else if(k==='delete'){
+    if(confirm('確定刪除項目「'+name+'」？此操作不可撤銷。\nDelete project "'+name+'"? This cannot be undone.')){
+      await api('/api/project/delete',{name});delete projectMeta[name];saveProjectMeta();
+      if(wsName===name)closeWorkspace();toast('已刪除 / Deleted');loadSessions();
+    }
+  }
+}
+
+// ============================================================
+// 側欄折疊 / sidebar collapse
+// ============================================================
+function setSideCollapsed(v){
+  $('side').classList.toggle('collapsed',v);
+  try{localStorage.setItem('axima_side_collapsed',v?'1':'0')}catch(e){}
+}
+$('sideFold').onclick=()=>setSideCollapsed(true);
+$('railExpand').onclick=()=>setSideCollapsed(false);
+$('railNew').onclick=()=>$('newBtn').click();
+$('railSet').onclick=()=>openSettings('api');
+$('railChat').onclick=()=>{closeWorkspace();toast('已返回聊天 / Back to chat')};
+
+// ============================================================
+// 文件預覽面板 / file preview panel
+// ============================================================
+function openPreview(name,content){
+  previewOpen=true;$('preview').classList.add('show');$('preview').classList.remove('folded');
+  $('pvName').textContent=name;
+  $('pvBody').textContent=content||'（暫無文件內容預覽。內容來自工具輸出。/ No preview content available. Content comes from tool output.）';
+}
+function closePreview(){previewOpen=false;$('preview').classList.remove('show')}
+function togglePreviewFold(){$('preview').classList.toggle('folded')}
+$('pvClose').onclick=closePreview;
+$('pvFold').onclick=togglePreviewFold;
+
+// ============================================================
+// 文件夾管理對話框 / folder manager modal
+// ============================================================
+async function openFolderModal(){
+  $('folderModal').classList.add('show');$('fmPicked').textContent='尚未選擇 / Not selected';
+  await renderFolderList();
+}
+async function renderFolderList(){
+  try{
+    const r=await api('/api/folders');const folders=r.folders||[];
+    if(!folders.length){$('fmList').innerHTML='<div class="empty">尚未綁定文件夾 / No folders bound yet</div>';return}
+    $('fmList').innerHTML=folders.map((f,i)=>{
+      const g=f.git||{};const gitTag=g.is_git
+        ?`<span class="git-badge">Git · ${esc(g.branch||'?')}</span>`
+        :`<span class="git-badge no">非 Git / No Git</span>`;
+      const sel=g.is_git&&g.branches&&g.branches.length
+        ?`<select data-p="${esc(f.path)}" data-i="${i}">${g.branches.map(b=>`<option ${b===g.branch?'selected':''}>${esc(b)}</option>`).join('')}</select>`
+        :'';
+      return `<div class="fm-item"><div class="p">📁 ${esc(f.path)}</div><div class="meta">${gitTag}<span>項目: ${esc(f.project||'default')}</span>${sel}<button class="rm" data-rm="${esc(f.path)}" title="移除 / Remove">✕</button></div></div>`;
+    }).join('');
+    $('fmList').querySelectorAll('select').forEach(s=>s.onchange=async()=>{
+      const r=await api('/api/git/branch',{path:s.dataset.p,branch:s.value});
+      toast(r.ok?'已切換分支 / Branch switched:'+s.value:'切換失敗 / Failed');renderFolderList();
+    });
+    $('fmList').querySelectorAll('.rm').forEach(b=>b.onclick=async()=>{
+      if(confirm('移除綁定「'+b.dataset.rm+'」？/ Remove binding?')){
+        await api('/api/folder/remove',{path:b.dataset.rm});toast('已移除 / Removed');renderFolderList();
+      }
+    });
+  }catch(e){$('fmList').innerHTML='<div class="empty">載入失敗 / Load failed</div>'}
+}
+$('fmClose').onclick=()=>$('folderModal').classList.remove('show');
+// 原生文件選擇器：調後端 /api/folder/pick（tkinter filedialog），選中後自動綁定
+// native folder picker via /api/folder/pick, then auto-bind with /api/folder/add
+$('fmPickBtn').onclick=async()=>{
+  const b=$('fmPickBtn');const old=b.textContent;
+  b.disabled=true;b.textContent='◌ 選擇中… / Picking…';
+  try{
+    const r=await api('/api/folder/pick',{});
+    if(r.ok&&r.path){
+      $('fmPicked').textContent=r.path;
+      const a=await api('/api/folder/add',{path:r.path,project:wsName||workspace||'default'});
+      toast(a.ok?'已添加 / Added':'添加失敗 / Failed');
+      if(a.ok)renderFolderList();
+    }else toast('已取消或未選擇 / Cancelled');
+  }catch(e){toast('選擇失敗 / Failed: '+e.message)}
+  b.disabled=false;b.textContent=old;
+};
+
+// ============================================================
+// 工作區右側面板功能綁定 / workspace right-panel bindings
+// ============================================================
+function openWsMemory(project){
+  // 直接打開設定並渲染該項目記憶 / open settings and render project-scoped memory
+  $('settings').classList.add('show');
+  document.querySelectorAll('#setNav .sn').forEach(e=>e.onclick=()=>renderSet(e.dataset.s));
+  renderProjectMemory(project);
+}
+async function renderProjectMemory(project){
+  // 複用設置記憶頁，替換為項目記憶 / reuse settings memory page with project scope
+  const c=$('setContent');let facts=[];
+  try{facts=(await api('/api/memory',{op:'list',project:project})).facts||[]}catch(e){}
+  c.innerHTML=`<h2>${t('sMemory')} — ${esc(project)}</h2><div class="desc">項目「${esc(project)}」的記憶 / Memory for this project</div>`+
+    row('記憶條目',facts.length+' 條 / entries',`<button class="btn-save" id="wsmAdd">添加記憶 / Add</button>`)+
+    `<div class="test-result">${facts.map(f=>'• '+esc(f.fact)+' ('+esc(f.source||'')+')').join('\n')||'尚無記憶 / No memory yet'}</div>`;
+  $('wsmAdd').onclick=async()=>{const f=prompt('記憶內容 / Memory content:');if(f){await api('/api/memory',{op:'add',fact:f,project:project});toast('已寫入 / Saved');renderProjectMemory(project)}};
+}
+$('wsvInstruct').onclick=()=>{
+  const v=prompt('檔案指示（項目：'+wsName+'）/ Instructions for '+wsName+':','');
+  if(v){api('/api/project/update',{name:wsName,instructions:v}).then(()=>toast('已保存檔案指示 / Saved'));}
+};
+$('wsvMemory').onclick=()=>wsName&&openWsMemory(wsName);
+$('wsvPrivate').onclick=()=>wsName&&openWsMemory(wsName);
+$('wsvSchedule').onclick=()=>toast('排程任務：後端排程模組已預留 / Scheduler module reserved');
+$('wsvFolder').onclick=()=>openFolderModal();
+$('wsvPanelToggle').onclick=()=>$('wsvSide').classList.toggle('folded');
+$('wsvBack').onclick=closeWorkspace;
+$('wsvSend').onclick=workspaceSend;
+$('wsvInput').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();workspaceSend()}};
+// buttons
+$('newBtn').onclick=async()=>{$('thread').innerHTML='';$('thread').style.display='none';$('welcome').style.display='block';await api('/api/new',{});toast('新會話')};
+$('compactBtn').onclick=async()=>{const r=await api('/api/compact',{});toast(r.compressed?'已壓縮':'無需壓縮');stat()};
+$('addWsBtn').onclick=async()=>{const n=prompt('新項目名稱 / Project name:');if(n){await api('/api/workspace/create',{name:n});toast('項目已建立：'+n);loadSessions()}};
+$('memBtn').onclick=()=>openSettings('memory');
+$('setBtn').onclick=()=>openSettings('api');
+$('menuBtn').onclick=()=>document.querySelector('.side').classList.toggle('open');
+
+// settings
+function openSettings(tab){$('settings').classList.add('show');document.querySelectorAll('#setNav .sn').forEach(e=>e.onclick=()=>renderSet(e.dataset.s));renderSet(tab||'account')}
+function row(label,desc,input){return `<div class="set-row"><div class="lbl">${label}<small>${desc}</small></div>${input}</div>`}
+async function renderSet(s){
+  document.querySelectorAll('#setNav .sn').forEach(e=>e.classList.toggle('on',e.dataset.s===s));
+  const c=$('setContent');let cfg={};try{cfg=await api('/api/config')}catch(e){}
+  if(s==='account'){
+    c.innerHTML=`<h2>${t('sAccount')}</h2><div class="desc">個人資料</div>`+row('頭像','Axima 標誌','<span style="font-size:22px">🅰</span>')+row('Greet by name','應用中用名字稱呼你','<input type="checkbox" checked>')+row('職業','最符合你的工作','<select><option>其他</option><option>開發者</option><option>設計</option></select>');
+  }else if(s==='api'){
+    c.innerHTML=`<h2>${t('sApi')}</h2><div class="desc">支援任何 OpenAI 兼容 API（不限 DeepSeek）。修改 Base URL 後會自動拉取模型清單。</div>`+
+      row('API Base URL','OpenAI 兼容端點',`<input type="text" id="cfgUrl" value="${esc(cfg.api_base_url||'')}">`)+
+      row('API Key','密鑰',`<input type="password" id="cfgKey" value="${cfg.api_key||''}">`)+
+      row('模型','Model ID',`<input type="text" id="cfgModel" value="${esc(cfg.api_model||'')}">`)+
+      row('拉取模型','從 URL 自動獲取模型清單',`<button class="btn-save" id="cfgFetch">拉取並應用</button>`)+
+      `<div class="btn-line"><button id="cfgSave" class="btn-save">保存設定</button><button id="cfgTest">測試連接</button></div><div class="test-result" id="cfgResult"></div>`;
+    $('cfgSave').onclick=async()=>{await api('/api/config',{config:{api_base_url:$('cfgUrl').value,api_key:$('cfgKey').value,api_model:$('cfgModel').value}});toast('已保存');loadModels()};
+    $('cfgFetch').onclick=async()=>{await api('/api/config',{config:{api_base_url:$('cfgUrl').value,api_key:$('cfgKey').value}});await loadModels();$('cfgResult').textContent='模型清單已更新：\n'+models.join('\n')};
+    $('cfgTest').onclick=async()=>{const r=await api('/api/models');$('cfgResult').textContent='已連接。可用模型 '+r.models.length+' 個。'};
+  }else if(s==='appearance'){
+    c.innerHTML=`<h2>${t('sAppearance')}</h2><div class="desc">語言與主題</div>`+row('語言','介面語言',`<select id="cfgLang"><option value="zh">繁體中文</option><option value="cn">简体中文</option><option value="en">English</option></select>`)+row('主題','深色','<select><option>深色</option></select>');
+    $('cfgLang').value=lang;$('cfgLang').onchange=e=>{lang=e.target.value;localStorage.setItem('axima_lang',lang);applyI18n()};
+  }else if(s==='compression'){
+    c.innerHTML=`<h2>${t('sCompression')}</h2><div class="desc">可驗證的確定性壓縮。設定上下文壓縮門檻。</div>`+
+      row('Token 門檻','超過此 token 數自動壓縮',`<input type="number" id="cfgTh" value="${cfg.compress_threshold||8000}">`)+
+      row('上下文比例','或按占用百分比觸發',`<select id="cfgRatio"><option>50%</option><option selected>80%</option><option>90%</option></select>`)+
+      `<div class="btn-line"><button id="cfgThSave" class="btn-save">保存門檻</button><button id="cfgDoCompact">立即壓縮</button></div>`;
+    $('cfgThSave').onclick=async()=>{await api('/api/config',{config:{compress_threshold:+$('cfgTh').value}});toast('壓縮門檻已設為 '+$('cfgTh').value)};
+    $('cfgDoCompact').onclick=async()=>{const r=await api('/api/compact',{});toast(r.compressed?'已壓縮':'無需壓縮')};
+  }else if(s==='permissions'){
+    c.innerHTML=`<h2>${t('sPerm')}</h2><div class="desc">工具與命令訪問權限</div>`+row('默認模式','新對話的權限',`<select id="cfgPerm"><option value="full">允許完全訪問</option><option value="ask">每次詢問</option><option value="read">只讀</option></select>`)+row('白名單','已永久允許的工具','<span style="color:var(--green)">~/.axima/allowlist.json</span>');
+    $('cfgPerm').value=perm;$('cfgPerm').onchange=async e=>{perm=e.target.value;$('permName').textContent=e.target.selectedOptions[0].text;toast('權限：'+perm)};
+  }else if(s==='modules'){
+    c.innerHTML=`<h2>${t('sModules')}</h2><div class="desc">Agent 可直接調用以下模塊。點「全部測試」驗證每個模塊是否真的能產出結果。</div><div class="btn-line"><button id="modList">列出模塊</button><button id="modTest" class="btn-save">全部測試</button></div><div class="test-result" id="modResult">按「全部測試」查看結果</div>`;
+    $('modList').onclick=async()=>{const r=await api('/api/modules');$('modResult').textContent=r.modules.map(m=>m.name+' ['+m.status+'] — '+m.description).join('\n')};
+    $('modTest').onclick=async()=>{const r=await api('/api/modules/selftest');const rep=r.report||[];$('modResult').textContent=`通過 ${rep.filter(x=>x.ok).length}/${rep.length}\n`+rep.map(x=>(x.ok?'✓ ':'✗ ')+x.name+' — '+x.detail).join('\n')};
+  }else if(s==='memory'){
+    let facts=[];try{facts=(await api('/api/memory',{op:'list'})).facts||[]}catch(e){}
+    c.innerHTML=`<h2>${t('sMemory')}</h2><div class="desc">未指定項目的對話由 AI 寫入記憶；指定項目的對話寫入該項目文件夾。</div>`+row('記憶條目',facts.length+' 條',`<button class="btn-save" id="memAdd">添加記憶</button>`)+`<div class="test-result">${facts.map(f=>'• '+esc(f.fact)+' ('+f.source+')').join('\n')||'尚無記憶'}</div>`;
+    $('memAdd').onclick=async()=>{const f=prompt('記憶內容：');if(f){await api('/api/memory',{op:'add',fact:f});toast('已寫入記憶');renderSet('memory')}};
+  }else if(s==='developer'){
+    c.innerHTML=`<h2>${t('sDeveloper')}</h2><div class="desc">API 與整合</div>`+row('OpenAI 兼容 API','http://127.0.0.1:8001/v1','<code style="color:var(--orange2)">webui/axima_openai_api.py</code>')+row('壓縮 MCP','讓 Claude/DSH 共用','<code style="color:var(--orange2)">compress_mcp_server.py</code>')+row('項目資料','~/.axima/workspaces/&lt;項目&gt;/&lt;agent&gt;/&lt;日期&gt;/','<code style="color:var(--fg2)">工作文件夾</code>');
+  }
+}
+$('setClose').onclick=()=>$('settings').classList.remove('show');
+$('settings').onclick=e=>{if(e.target===$('settings'))$('settings').classList.remove('show')}; // 點遮罩關閉 / click backdrop to close
+
+try{Notification.requestPermission()}catch(e){}
+lang=localStorage.getItem('axima_lang')||'zh';
+initOnboard();
+</script>
+</body>
+</html>

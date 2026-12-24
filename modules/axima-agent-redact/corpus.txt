@@ -1,0 +1,10 @@
+# 真实场景日志样例（密钥为格式正确的测试样例，非真实凭据）
+OPENAI_API_KEY=sk-abcdefghijklmnopqrstuvwxyz123456
+AWS_ACCESS_KEY_ID=AKIA1234567890ABCDEF
+GITHUB_TOKEN=ghp_abcdefghijklmnopqrstuvwxyz1234567890
+Authorization: Bearer abcdef1234567890xyz
+contact: alice@example.com, phone 13800138000
+server ip: 192.168.1.100
+-----BEGIN RSA PRIVATE KEY-----
+MIIEowIBAAKCAQEA
+-----END RSA PRIVATE KEY-----

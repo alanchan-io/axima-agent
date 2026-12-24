@@ -1,0 +1,21 @@
+{
+  "id": "coding",
+  "name": "代码助手 / Coding Assistant",
+  "description": "处理编程、文件操作、命令执行与代码搜索的独立智能体。An independent agent for programming, file operations, commands and code search.",
+  "tools": [
+    "read_file",
+    "write_file",
+    "append_file",
+    "list_dir",
+    "search_files",
+    "run_cmd",
+    "web_fetch",
+    "web_search",
+    "web_api"
+  ],
+  "model": "qwen3.5:4b",
+  "temperature": 0.2,
+  "max_tokens": 1024,
+  "workflow": "workflow.md",
+  "rules": "rules.md"
+}

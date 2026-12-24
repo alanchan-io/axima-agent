@@ -1,0 +1,55 @@
+name: Axima CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install minimal deps
+        run: |
+          python -m pip install --upgrade pip
+          # ollama is imported by model_provider but tests mock the network layer.
+          python -m pip install ollama || true
+
+      - name: Syntax check (changed modules)
+        run: |
+          python -m py_compile agent/agent_engine.py agent/model_provider.py
+          python -m py_compile webui/axima-webui.py webui/workspace_store.py webui/session_format.py
+
+      - name: Systems engineering self-test
+        run: python agent/agent_engine.py
+
+      - name: Session format migration self-test
+        run: python webui/session_format.py
+
+      - name: WebUI API tests (mocked, no real model)
+        run: python webui/test_new_api.py
+
+      - name: Agent core tests (no Ollama required)
+        run: |
+          python agent/test_agent.py
+          python agent/test_p1.py
+          python agent/test_p2.py
+
+  rust-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cargo test
+        run: cargo test --release
+
+  # 需要本地模型的测试（test_scenarios / test_agents）不纳入 CI：
+  # 它们调用真实 Ollama 模型，CI 环境无模型，会稳定失败。
+  # 这些测试在本地启动 Ollama 后手动运行（见 AGENT_GUIDE.md）。

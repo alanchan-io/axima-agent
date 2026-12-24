@@ -1,0 +1,38 @@
+<div align="center"><img src="https://raw.githubusercontent.com/axima-io/.github/main/assets/axima-logo.png" width="100" alt="Axima"></div>
+
+# axima-agent-bench · 可重放轨迹评测
+
+Token/正确率基准，证明压缩真的有效。
+
+## 这是什么 / What is it
+
+**中文**：Token/正确率基准，证明压缩真的有效。 这是 Axima 系列中的技术模块，可单独使用，也可与其他 Axima 模块组合。
+
+**English**: Run `py test_bench.py` or import `TraceRecorder` to replay. This is a technology module in the Axima series. It can be used standalone or composed with other Axima modules.
+
+## 如何使用 / How to use
+
+**中文**：Run `py test_bench.py` or import `TraceRecorder` to replay.
+
+**English**: Run `py test_bench.py` or import `TraceRecorder` to replay.
+
+## 单独使用 / Standalone use
+
+**中文**：克隆本仓库，按上面「如何使用」安装依赖即可，不依赖其他 Axima 模块。
+
+**English**: Clone this repo and install dependencies per "How to use" above; no other Axima modules required.
+
+## 接入 MCP / MCP integration
+
+**中文**：N/A (evaluation tool).
+
+**English**: N/A (evaluation tool).
+
+## 与其他 Axima 技术的关系 / Relation
+
+本模块属于 Axima Agent 技术栈。系列总览见 https://github.com/alanchan-io/Axima
+Part of the Axima Agent stack. Overview: https://github.com/alanchan-io/Axima
+
+## License
+
+见仓库 LICENSE / See repo LICENSE.

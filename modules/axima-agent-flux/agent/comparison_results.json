@@ -1,0 +1,80 @@
+{
+  "50": [
+    {
+      "name": "Axima-Flux (Rust)",
+      "retention": 6,
+      "total": 6,
+      "rate": 1.0,
+      "ratio": 6.274074074074074,
+      "elapsed": 0.01900458335876465
+    },
+    {
+      "name": "Python fallback",
+      "retention": 6,
+      "total": 6,
+      "rate": 1.0,
+      "ratio": 5.964788732394366,
+      "elapsed": 0.0019986629486083984
+    },
+    {
+      "name": "Truncation (baseline)",
+      "retention": 1,
+      "total": 6,
+      "rate": 0.16666666666666666,
+      "ratio": 9.964705882352941,
+      "elapsed": 0.0
+    }
+  ],
+  "200": [
+    {
+      "name": "Axima-Flux (Rust)",
+      "retention": 6,
+      "total": 6,
+      "rate": 1.0,
+      "ratio": 22.71851851851852,
+      "elapsed": 0.018002033233642578
+    },
+    {
+      "name": "Python fallback",
+      "retention": 6,
+      "total": 6,
+      "rate": 1.0,
+      "ratio": 21.598591549295776,
+      "elapsed": 0.002006053924560547
+    },
+    {
+      "name": "Truncation (baseline)",
+      "retention": 1,
+      "total": 6,
+      "rate": 0.16666666666666666,
+      "ratio": 36.082352941176474,
+      "elapsed": 0.0
+    }
+  ],
+  "500": [
+    {
+      "name": "Axima-Flux (Rust)",
+      "retention": 6,
+      "total": 6,
+      "rate": 1.0,
+      "ratio": 55.60740740740741,
+      "elapsed": 0.01961374282836914
+    },
+    {
+      "name": "Python fallback",
+      "retention": 6,
+      "total": 6,
+      "rate": 1.0,
+      "ratio": 52.86619718309859,
+      "elapsed": 0.006007194519042969
+    },
+    {
+      "name": "Truncation (baseline)",
+      "retention": 1,
+      "total": 6,
+      "rate": 0.16666666666666666,
+      "ratio": 88.31764705882352,
+      "elapsed": 0.0
+    }
+  ]
+}

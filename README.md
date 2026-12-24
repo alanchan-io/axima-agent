@@ -36,3 +36,9 @@ Part of the Axima Agent stack. Overview: https://github.com/alanchan-io/Axima
 ## License
 
 見倉庫 LICENSE / See repo LICENSE.
+
+---
+
+## 合并子模块 / Consolidated modules
+
+本仓为 Axima 五大仓之一，已并入 18 个原独立模块到 `modules/`。每个测试测什么、真实数字代表什么、能/不能用来做什么，见 [TEST_DATA.md](TEST_DATA.md)。

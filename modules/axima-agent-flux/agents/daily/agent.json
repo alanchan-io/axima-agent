@@ -1,0 +1,20 @@
+{
+  "id": "daily",
+  "name": "日常助手 / Daily Assistant",
+  "description": "处理日常对话、问答、记事与提醒的独立智能体。An independent agent for daily chat, Q&A, notes and reminders.",
+  "tools": [
+    "read_file",
+    "write_file",
+    "append_file",
+    "list_dir",
+    "web_note",
+    "web_fetch",
+    "web_search",
+    "web_api"
+  ],
+  "model": "qwen3.5:4b",
+  "temperature": 0.4,
+  "max_tokens": 1024,
+  "workflow": "workflow.md",
+  "rules": "rules.md"
+}
