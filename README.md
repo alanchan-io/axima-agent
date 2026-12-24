@@ -12,7 +12,7 @@ Main Agent repo — 三獨立場景 daily/coding/office、工具循環、MCP、�
 
 ## 如何使用 / How to use
 
-**中文**：Cloning: `git clone https://github.com/alanchan-io/axima-agent`. 雙擊 `Axima-GUI.exe` 開界面，或 `axima <agent>` 命令行。配置 API 見 AGENT_GUIDE.md。
+**中文**：Cloning: `git clone https://github.com/axima-io/axima-agent`. 雙擊 `Axima-GUI.exe` 開界面，或 `axima <agent>` 命令行。配置 API 見 AGENT_GUIDE.md。
 
 **English**: Clone and run `Axima-GUI.exe` (GUI) or `axima <agent>` (CLI). Configure API in AGENT_GUIDE.md.
 

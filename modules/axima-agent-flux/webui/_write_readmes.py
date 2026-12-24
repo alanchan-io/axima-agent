@@ -2,11 +2,11 @@
 """批量生成 Axima 技术仓库双语 README（图标 + 用途 + 用法 + MCP）"""
 import base64, json, subprocess, sys
 
-ICON = '<div align="center"><img src="https://raw.githubusercontent.com/alanchan-io/Axima/main/assets/axima-logo.png" width="100" alt="Axima"></div>'
+ICON = '<div align="center"><img src="https://raw.githubusercontent.com/axima-io/.github/main/assets/axima-logo.png" width="100" alt="Axima"></div>'
 
 AGENT = {
  'axima-agent': ('Axima Agent 主仓库', 'Main Agent repo — 三独立场景 daily/coding/office、工具循环、MCP、可验证压缩、WebUI。',
-   'Cloning: `git clone https://github.com/alanchan-io/axima-agent`. 双击 `Axima-GUI.exe` 开界面，或 `axima <agent>` 命令行。配置 API 见 AGENT_GUIDE.md。',
+   'Cloning: `git clone https://github.com/axima-io/axima-agent`. 双击 `Axima-GUI.exe` 开界面，或 `axima <agent>` 命令行。配置 API 见 AGENT_GUIDE.md。',
    'Clone and run `Axima-GUI.exe` (GUI) or `axima <agent>` (CLI). Configure API in AGENT_GUIDE.md.',
    '支持 MCP：把 `compress_mcp_server.py` 加入 MCP 配置即可让 Claude/DSH 共用 Axima 压缩。',
    'Supports MCP: add `compress_mcp_server.py` to share Axima compression with Claude/DSH.'),

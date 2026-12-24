@@ -58,7 +58,7 @@ python --version
 ### 2.2 获取代码
 
 ```bash
-git clone https://github.com/alanchan-io/axima-agent-flux.git
+git clone https://github.com/axima-io/axima-agent.git
 cd axima-agent-flux
 ```
 

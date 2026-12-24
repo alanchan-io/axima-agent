@@ -137,6 +137,6 @@ quit        退出
 
 ## 五、相关仓库 / Related repos
 
-- Axima-Agent（整合）: https://github.com/alanchan-io/Axima-Agent
-- Axima-Flux（压缩引擎）: https://github.com/alanchan-io/Axima-Flux
-- Axima-RT / axima-rt-*（渲染）: https://github.com/alanchan-io/Axima-RT
+- Axima-Agent（整合）: https://github.com/axima-io/axima-agent
+- Axima-Flux（压缩引擎）: https://github.com/axima-io/axima-agent
+- Axima-RT / axima-rt-*（渲染）: https://github.com/axima-io/axima-rt

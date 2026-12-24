@@ -75,13 +75,13 @@ Axima 系列
 
 ```bash
 # 主仓库（整合全部技术）
-git clone https://github.com/alanchan-io/Axima-Agent.git
+git clone https://github.com/axima-io/axima-agent.git
 
 # 或只用压缩引擎
-git clone https://github.com/alanchan-io/axima-agent-flux.git
+git clone https://github.com/axima-io/axima-agent.git
 
 # 渲染引擎
-git clone https://github.com/alanchan-io/Axima-RT.git
+git clone https://github.com/axima-io/axima-rt.git
 ```
 
 ## 2.2 环境要求
@@ -554,7 +554,7 @@ ps.step(dt=0.016)
 **定位**：零依赖 WebGPU 混合光栅+路径追踪 3D 渲染库（Axima-RT）。
 
 ```bash
-git clone https://github.com/alanchan-io/Axima-RT.git
+git clone https://github.com/axima-io/axima-rt.git
 ```
 
 ## 7.2 22 个模块清单

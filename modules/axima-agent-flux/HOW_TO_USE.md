@@ -15,7 +15,7 @@ Use case: Rust projects requiring the full feature set of verifiable and increme
 ```toml
 # Cargo.toml
 [dependencies]
-axima-flux = { git = "https://github.com/alanchan-io/axima-flux" }
+axima-flux = { git = "https://github.com/axima-io/axima-agent" }
 ```
 
 ### 基本用法 / Basic usage

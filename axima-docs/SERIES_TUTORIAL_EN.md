@@ -75,13 +75,13 @@ Axima Series
 
 ```bash
 # Main repo (all technologies integrated)
-git clone https://github.com/alanchan-io/Axima-Agent.git
+git clone https://github.com/axima-io/axima-agent.git
 
 # Or just the compression engine
-git clone https://github.com/alanchan-io/axima-agent-flux.git
+git clone https://github.com/axima-io/axima-agent.git
 
 # Rendering engine
-git clone https://github.com/alanchan-io/Axima-RT.git
+git clone https://github.com/axima-io/axima-rt.git
 ```
 
 ## 2.2 Requirements
@@ -554,7 +554,7 @@ ps.step(dt=0.016)
 **Role**: zero-dependency WebGPU hybrid raster + path tracing 3D rendering library (Axima-RT).
 
 ```bash
-git clone https://github.com/alanchan-io/Axima-RT.git
+git clone https://github.com/axima-io/axima-rt.git
 ```
 
 ## 7.2 The 22 Modules

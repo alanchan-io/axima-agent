@@ -87,5 +87,5 @@ All optimizations were committed and pushed to GitHub.
 
 ## 六、仓库状态 / Repository status
 
-GitHub: https://github.com/alanchan-io/axima-flux
+GitHub: https://github.com/axima-io/axima-agent
 所有改动已提交并推送。All changes committed and pushed.

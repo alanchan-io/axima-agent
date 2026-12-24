@@ -35,5 +35,5 @@ axima-lab/
 
 ## 相关 / Related
 
-- axima-bench: https://github.com/alanchan-io/Axima-BENCH
-- axima-spec: https://github.com/alanchan-io/Axima-SPEC
+- axima-bench: https://github.com/axima-io/axima-agent
+- axima-spec: https://github.com/axima-io/axima-agent

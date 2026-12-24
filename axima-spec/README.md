@@ -28,4 +28,4 @@ Define formats as standards so any implementation (Python/JS/C#) interoperates.
 
 ## 相关 / Related
 
-- Axima-Agent（全部技术整合）: https://github.com/alanchan-io/Axima-Agent
+- Axima-Agent（全部技术整合）: https://github.com/axima-io/axima-agent
