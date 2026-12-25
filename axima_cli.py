@@ -14,3 +14,6 @@ else:
 for _k, _v in list(vars(_m).items()):
     if not _k.startswith('__'):
         globals()[_k] = _v
+
+if __name__ == '__main__':
+    _m.main()

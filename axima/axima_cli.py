@@ -14,17 +14,22 @@
 One entry point for all Axima modules.
 """
 import argparse
+import functools
 import os
 import sys
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
-AXIMA = ROOT
-FLUX = os.path.join(os.path.dirname(AXIMA), "context-compress")
+AXIMA = os.path.dirname(os.path.abspath(__file__))       # <repo>/axima
+ROOT = os.path.dirname(AXIMA)                             # <repo>
+# 合并后原 context-compress 运行时保留在旧模块快照中
+FLUX = os.path.join(ROOT, "modules", "axima-agent-flux")
 
 # 各模块路径 / module paths
 for mod in ["axima-wire", "axima-mem", "axima-kit", "axima-evolve",
-            "axima-flux", "axima-map", "axima-guard", "axima-bench"]:
-    sys.path.insert(0, os.path.join(AXIMA, mod))
+            "axima-flux", "axima-map", "axima-guard", "axima-bench",
+            "axima-agent", "axima-sim", "axima-term"]:
+    path = os.path.join(ROOT, mod)
+    if os.path.isdir(path):
+        sys.path.insert(0, path)
 
 
 def cmd_agent(args):
@@ -127,10 +132,12 @@ def cmd_tool(args):
     from registry import ToolRegistry
     from tools import read_file, write_file, list_dir, search_files, run_command
     reg = ToolRegistry()
+    root = os.getcwd()
     for name, fn in [("read_file", read_file), ("write_file", write_file),
                      ("list_dir", list_dir), ("search_files", search_files),
                      ("run_command", run_command)]:
-        reg.register(name, fn, {"name": name, "description": name})
+        reg.register(name, functools.partial(fn, root=root),
+                     {"name": name, "description": name})
     if args.tool_action == "list":
         for t in reg.list_tools():
             print("  " + t["name"])
