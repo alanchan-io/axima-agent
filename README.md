@@ -41,4 +41,31 @@ Part of the Axima Agent stack. Overview: https://github.com/alanchan-io/Axima
 
 ## 合并子模块 / Consolidated modules
 
-本仓为 Axima 五大仓之一，已并入 18 个原独立模块到 `modules/`。每个测试测什么、真实数字代表什么、能/不能用来做什么，见 [TEST_DATA.md](TEST_DATA.md)。
+本仓为 Axima 五大仓之一，已并入 18 个原独立模块到 `modules/`，并新增 4 个纯标准库模块（`axima-agent-guide`、`axima-agent-probe`、`axima-agent-livelock`、`axima-agent-replay`），现共 **22** 个模块。以下测试数字为 2026-12-25 在 Python 3.12 下逐文件实际运行采集（不含 `all tests passed` 汇总行）。每个测试测什么、真实数字代表什么、能/不能用来做什么，见 [TEST_DATA.md](TEST_DATA.md)。
+
+| 模块 | 测试文件 | 逐条 PASS |
+|---|---:|---:|
+| `axima-agent-bench` | 1 | 0 |
+| `axima-agent-cache` | 1 | 8 |
+| `axima-agent-cost` | 1 | 7 |
+| `axima-agent-eval` | 1 | 7 |
+| `axima-agent-evolve` | 1 | 0 |
+| `axima-agent-flow` | 1 | 6 |
+| `axima-agent-flux` | 0 | 0 |
+| `axima-agent-guard` | 1 | 0 |
+| `axima-agent-guide` | 1 | 5 |
+| `axima-agent-harness` | 2 | 10 |
+| `axima-agent-kit` | 2 | 4 |
+| `axima-agent-livelock` | 1 | 6 |
+| `axima-agent-map` | 1 | 0 |
+| `axima-agent-mem` | 1 | 3 |
+| `axima-agent-plan` | 1 | 8 |
+| `axima-agent-probe` | 1 | 6 |
+| `axima-agent-prompt` | 1 | 7 |
+| `axima-agent-redact` | 2 | 7 |
+| `axima-agent-replay` | 1 | 4 |
+| `axima-agent-spec` | 0 | 0 |
+| `axima-agent-trace` | 1 | 6 |
+| `axima-agent-wire` | 1 | 0 |
+
+> 注：`axima-agent-harness` 与 `axima-agent-redact` 的 `test_integration.py` 为仓库原有集成测试，依赖 `modules/axima-cli` 与 `modules/axima-mcp`（不在本仓 `modules/` 下），本次实测退出码非 0；本次新增 4 个模块全部为自包含测试且全部通过。
